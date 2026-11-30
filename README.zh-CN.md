@@ -51,7 +51,7 @@ CLOB 的 L1/L2 凭证只用于私有请求（下单与账户数据）。本插�
 
 ## 私有备份状态
 
-本仓库是 ZHANG 及经其明确同意的极小范围的私有备份。它没有提交到 Cursor Marketplace 或 cursor.directory。未经所有者批准，不要转为公开，也不要外传本安装说明。
+本仓库是 Zach0911 及经其明确同意的极小范围的私有备份。它没有提交到 Cursor Marketplace 或 cursor.directory。未经所有者批准，不要转为公开，也不要外传本安装说明。
 
 ## 安装（Cursor IDE）
 

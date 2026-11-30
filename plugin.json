@@ -4,7 +4,7 @@
   "description": "Query official Polymarket public live data: market listings, prices and order books, and recent trades. Data-query only; no order placement or betting advice.",
   "version": "0.1.0",
   "author": {
-    "name": "ZHANG"
+    "name": "Zach0911"
   },
   "homepage": "https://github.com/Zach0911/polymarket-data",
   "license": "MIT",

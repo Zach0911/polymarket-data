@@ -51,7 +51,7 @@ CLOB L1/L2 credentials are documented only for private CLOB requests (orders and
 
 ## Private backup status
 
-This repository is a private backup for ZHANG and others explicitly approved by the owner. It has not been submitted to Cursor Marketplace or cursor.directory. Do not make it public or publish these installation instructions without the owner's approval.
+This repository is a private backup for Zach0911 and others explicitly approved by the owner. It has not been submitted to Cursor Marketplace or cursor.directory. Do not make it public or publish these installation instructions without the owner's approval.
 
 ## Install (Cursor IDE)
 
