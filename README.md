@@ -90,6 +90,7 @@ plugin.json
 mcp.json
 server.mjs
 skills/polymarket-data/SKILL.md
+docs/
 prove-evidence/
 scripts/
 README.md
