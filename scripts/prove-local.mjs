@@ -165,7 +165,22 @@ async function main() {
 
     const listed = await rpc(proc, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
     const toolNames = (listed.result?.tools ?? []).map((t) => t.name);
-    const expected = ["list_markets", "get_market", "get_order_book", "get_prices", "list_trades"];
+    const expected = [
+      "list_markets",
+      "get_market",
+      "get_order_book",
+      "get_prices",
+      "list_trades",
+      "get_price_history",
+      "list_events",
+      "get_event",
+      "search_markets",
+      "list_tags",
+      "list_holders",
+      "get_open_interest",
+      "get_batch_prices",
+      "get_batch_order_books",
+    ];
     const missing = expected.filter((n) => !toolNames.includes(n));
     record("mcp tools/list", missing.length === 0, { toolNames, missing });
 
@@ -265,6 +280,132 @@ async function main() {
           version: onePayload.body?.market?.version,
           outcomes: onePayload.body?.market?.outcomes,
         },
+      );
+    }
+
+    // ─── v2 tools: same live MCP stdio transport, one call per tool ───
+
+    let nextId = 100;
+    async function proveV2(tool, args, check, evidenceName = tool) {
+      const response = await rpc(proc, {
+        jsonrpc: "2.0",
+        id: nextId++,
+        method: "tools/call",
+        params: { name: tool, arguments: args },
+      });
+      const payload = parseToolPayload(response);
+      record(`${evidenceName} (live)`, !payload.isError && check(payload.body), {
+        source: payload.body?.source,
+        ...summarizeV2(tool, payload.body),
+      });
+      await writeFile(
+        path.join(evidenceDir, `${evidenceName}.json`),
+        JSON.stringify(payload.body, null, 2),
+      );
+      return payload.body;
+    }
+
+    function summarizeV2(tool, body) {
+      switch (tool) {
+        case "get_price_history":
+          return { count: body?.count, first: body?.points?.[0], last: body?.points?.at(-1) };
+        case "list_events":
+          return {
+            count: body?.count,
+            nextCursor: body?.nextCursor,
+            first: body?.events?.[0]
+              ? { id: body.events[0].id, slug: body.events[0].slug, title: body.events[0].title, markets: body.events[0].markets?.length }
+              : null,
+          };
+        case "get_event":
+          return { id: body?.event?.id, title: body?.event?.title, markets: body?.event?.markets?.length };
+        case "search_markets":
+          return { events: body?.events?.length, tags: body?.tags?.length, pagination: body?.pagination };
+        case "list_tags":
+          return { count: body?.count, samples: body?.tags?.slice(0, 3) };
+        case "list_holders":
+          return {
+            outcomes: body?.outcomes?.length,
+            top: body?.outcomes?.[0]?.holders?.slice(0, 2).map((h) => ({
+              wallet: h.wallet ? `${h.wallet.slice(0, 6)}…${h.wallet.slice(-4)}` : null,
+              amount: h.amount,
+              pseudonym: h.pseudonym,
+            })),
+          };
+        case "get_open_interest":
+          return { rows: body?.openInterest };
+        case "get_batch_prices":
+          return { prices: body?.prices };
+        case "get_batch_order_books":
+          return {
+            count: body?.count,
+            books: body?.orderBooks?.map((book) => ({
+              assetId: book.assetId,
+              bids: book.bids?.length,
+              asks: book.asks?.length,
+            })),
+          };
+        default:
+          return {};
+      }
+    }
+
+    const assetIds = (first?.outcomes ?? []).map((o) => o.assetId).filter(Boolean).slice(0, 2);
+
+    await proveV2(
+      "get_price_history",
+      { token_id: assetId, interval: "1d", limit: 5 },
+      (body) => Array.isArray(body?.points) && body.points.length > 0,
+    );
+
+    const eventsBody = await proveV2(
+      "list_events",
+      { closed: false, limit: 2, order: "volume24hr", ascending: false },
+      (body) => Array.isArray(body?.events) && body.events.length > 0,
+    );
+    const firstEvent = eventsBody?.events?.[0];
+
+    if (firstEvent?.id) {
+      await proveV2("get_event", { id: firstEvent.id }, (body) => body?.event?.id === firstEvent.id);
+    }
+
+    // Search a real term taken from live data rather than a hardcoded topic.
+    const query = (firstEvent?.title ?? first?.question ?? "").split(/\s+/).slice(0, 3).join(" ");
+    if (query) {
+      await proveV2("search_markets", { q: query, limit_per_type: 2 }, (body) => Array.isArray(body?.events));
+    }
+
+    await proveV2("list_tags", { limit: 3 }, (body) => Array.isArray(body?.tags) && body.tags.length > 0);
+
+    if (conditionId) {
+      await proveV2(
+        "list_holders",
+        { condition: conditionId, limit: 3 },
+        (body) => Array.isArray(body?.outcomes) && body.outcomes.length > 0,
+      );
+      await proveV2(
+        "get_open_interest",
+        { condition: conditionId },
+        (body) => Array.isArray(body?.openInterest),
+      );
+    }
+    await proveV2(
+      "get_open_interest",
+      {},
+      (body) => (body?.openInterest ?? []).some((row) => row.scope === "global"),
+      "get_open_interest_global",
+    );
+
+    if (assetIds.length) {
+      await proveV2(
+        "get_batch_prices",
+        { token_ids: assetIds },
+        (body) => body?.prices?.length === assetIds.length,
+      );
+      await proveV2(
+        "get_batch_order_books",
+        { token_ids: assetIds },
+        (body) => body?.count === assetIds.length,
       );
     }
   } catch (err) {
