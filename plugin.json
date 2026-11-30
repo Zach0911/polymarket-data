@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "polymarket-data",
+  "description": "Query official Polymarket public live data: market listings, prices and order books, and recent trades. Data-query only; no order placement or betting advice.",
+  "version": "0.1.0",
+  "author": {
+    "name": "ZHANG"
+  },
+  "homepage": "https://docs.polymarket.com/getting-started/api",
+  "keywords": ["polymarket", "prediction-markets", "market-data"]
+}

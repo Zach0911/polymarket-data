@@ -1,0 +1,214 @@
+{
+  "startedAt": "2026-11-29T01:57:18.804Z",
+  "steps": [
+    {
+      "name": "mcp initialize",
+      "ok": true,
+      "detail": {
+        "protocolVersion": "2024-11-05",
+        "serverInfo": {
+          "name": "polymarket-data",
+          "version": "0.1.0"
+        },
+        "capabilities": {
+          "tools": {}
+        }
+      }
+    },
+    {
+      "name": "mcp tools/list",
+      "ok": true,
+      "detail": {
+        "toolNames": [
+          "list_markets",
+          "get_market",
+          "get_order_book",
+          "get_prices",
+          "list_trades"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "name": "list_markets (Gamma live)",
+      "ok": true,
+      "detail": {
+        "source": "https://gamma-api.polymarket.com/markets?limit=5&closed=false",
+        "count": 5,
+        "samples": [
+          {
+            "id": "559651",
+            "slug": "xi-jinping-out-before-2027",
+            "question": "Xi Jinping out before 2027?",
+            "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+            "version": "v1",
+            "closed": false,
+            "acceptingOrders": true,
+            "outcomes": [
+              {
+                "label": "Yes",
+                "price": "0.017",
+                "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401"
+              },
+              {
+                "label": "No",
+                "price": "0.983",
+                "assetId": "25659310674993675562345759665114759892400026242514633218387667107987341231962"
+              }
+            ],
+            "events": [
+              {
+                "id": "30828",
+                "slug": "xi-jinping-out-before-2027",
+                "title": "Xi Jinping out before 2027?"
+              }
+            ],
+            "assetIdSource": "clobTokenIds"
+          },
+          {
+            "id": "559652",
+            "slug": "will-gavin-newsom-win-the-2028-democratic-presidential-nomination-568",
+            "question": "Will Gavin Newsom win the 2028 Democratic presidential nomination?",
+            "conditionId": "0x0f49db97f71c68b1e42a6d16e3de93d85dbf7d4148e3f018eb79e88554be9f75",
+            "version": "v1",
+            "closed": false,
+            "acceptingOrders": true,
+            "outcomes": [
+              {
+                "label": "Yes",
+                "price": "0.0885",
+                "assetId": "54533043819946592547517511176940999955633860128497669742211153063842200957669"
+              },
+              {
+                "label": "No",
+                "price": "0.9115",
+                "assetId": "87854174148074652060467921081181402357467303721471806610111179101805869578687"
+              }
+            ],
+            "events": [
+              {
+                "id": "30829",
+                "slug": "democratic-presidential-nominee-2028",
+                "title": "Democratic Presidential Nominee 2028"
+              }
+            ],
+            "assetIdSource": "clobTokenIds"
+          }
+        ]
+      }
+    },
+    {
+      "name": "get_order_book (CLOB live)",
+      "ok": true,
+      "detail": {
+        "source": "https://clob.polymarket.com/book?token_id=32338220190071351435772801779725302244575775216413325951443816017994629993401",
+        "market": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+        "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401",
+        "timestamp": "1795917433657",
+        "hash": "9ce2daa86d10f5d25ee41a481dc2d8b4969ab1ad",
+        "minOrderSize": "5",
+        "tickSize": "0.001",
+        "negRisk": false,
+        "lastTradePrice": "0.982",
+        "bidCount": 16,
+        "askCount": 141,
+        "bestBidLast": {
+          "price": "0.016",
+          "size": "4551.79"
+        },
+        "bestAskLast": {
+          "price": "0.018",
+          "size": "573.47"
+        }
+      }
+    },
+    {
+      "name": "get_prices (CLOB live)",
+      "ok": true,
+      "detail": {
+        "sources": {
+          "buy": "https://clob.polymarket.com/price?token_id=32338220190071351435772801779725302244575775216413325951443816017994629993401&side=BUY",
+          "sell": "https://clob.polymarket.com/price?token_id=32338220190071351435772801779725302244575775216413325951443816017994629993401&side=SELL",
+          "midpoint": "https://clob.polymarket.com/midpoint?token_id=32338220190071351435772801779725302244575775216413325951443816017994629993401",
+          "spread": "https://clob.polymarket.com/spread?token_id=32338220190071351435772801779725302244575775216413325951443816017994629993401",
+          "lastTrade": "https://clob.polymarket.com/last-trade-price?token_id=32338220190071351435772801779725302244575775216413325951443816017994629993401"
+        },
+        "priceQuote": {
+          "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401",
+          "buyPrice": "0.016",
+          "sellPrice": "0.018",
+          "midpoint": "0.017",
+          "spread": "0.002",
+          "lastTradePrice": "0.026",
+          "lastTradeSide": "BUY"
+        }
+      }
+    },
+    {
+      "name": "list_trades (Data API v2 live)",
+      "ok": true,
+      "detail": {
+        "source": "https://data-api.polymarket.com/v2/trades?limit=5&condition=0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+        "pagination": {
+          "limit": 5,
+          "offset": 0,
+          "has_more": true,
+          "next_cursor": "eyJkYXRhIjp7InR5cGUiOiJ0cmFkZXMiLCJwYXJhbXMiOnsibCI6NSwidHMiOjE3OTU5MTA3MDUsInNxIjoiOTgxMzY4MTcwMDA1MjA1MTYwIiwiZCI6NX19LCJzaWciOiIyNzQxMzIwNjBmYjZhNmIxNWIxMjMxNjE1ZjBhMmYxZiJ9"
+        },
+        "count": 5,
+        "samples": [
+          {
+            "side": "SELL",
+            "tokenId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
+            "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+            "size": 90,
+            "price": 0.982,
+            "timestamp": 1795917300,
+            "transactionHash": "0xa16c41c810c483f36712922e7aaa16a958e69f822ad061c8e8386b9fd087c520",
+            "title": "Xi Jinping out before 2027?",
+            "outcome": "No",
+            "proxyWallet": "0xe85b…6d4b"
+          },
+          {
+            "side": "BUY",
+            "tokenId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
+            "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+            "size": 1.016261,
+            "price": 0.9839991892,
+            "timestamp": 1795913477,
+            "transactionHash": "0xf621c8e3082fef6bb78b198541a7221f0ee4ef6e6540d246951acc32936ee401",
+            "title": "Xi Jinping out before 2027?",
+            "outcome": "No",
+            "proxyWallet": "0x95ea…d8cd"
+          }
+        ]
+      }
+    },
+    {
+      "name": "get_market (Gamma live)",
+      "ok": true,
+      "detail": {
+        "source": "https://gamma-api.polymarket.com/markets/559651",
+        "id": "559651",
+        "slug": "xi-jinping-out-before-2027",
+        "question": "Xi Jinping out before 2027?",
+        "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+        "version": "v1",
+        "outcomes": [
+          {
+            "label": "Yes",
+            "price": "0.017",
+            "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401"
+          },
+          {
+            "label": "No",
+            "price": "0.983",
+            "assetId": "25659310674993675562345759665114759892400026242514633218387667107987341231962"
+          }
+        ]
+      }
+    }
+  ],
+  "finishedAt": "2026-11-29T01:57:19.511Z",
+  "passed": true
+}

@@ -1,0 +1,86 @@
+{
+  "source": "https://data-api.polymarket.com/v2/trades?limit=5&condition=0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+  "trades": [
+    {
+      "proxyWallet": "0xe85b9286e05a8942e6d84d2d8217a8b23d406d4b",
+      "side": "SELL",
+      "tokenId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
+      "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+      "size": 90,
+      "price": 0.982,
+      "timestamp": 1795917300,
+      "transactionHash": "0xa16c41c810c483f36712922e7aaa16a958e69f822ad061c8e8386b9fd087c520",
+      "title": "Xi Jinping out before 2027?",
+      "slug": "xi-jinping-out-before-2027",
+      "eventSlug": "xi-jinping-out-before-2027",
+      "outcome": "No",
+      "outcomeIndex": 1
+    },
+    {
+      "proxyWallet": "0x95ea818fa9136bf13b071d2ba7248a528c46d8cd",
+      "side": "BUY",
+      "tokenId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
+      "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+      "size": 1.016261,
+      "price": 0.9839991892,
+      "timestamp": 1795913477,
+      "transactionHash": "0xf621c8e3082fef6bb78b198541a7221f0ee4ef6e6540d246951acc32936ee401",
+      "title": "Xi Jinping out before 2027?",
+      "slug": "xi-jinping-out-before-2027",
+      "eventSlug": "xi-jinping-out-before-2027",
+      "outcome": "No",
+      "outcomeIndex": 1
+    },
+    {
+      "proxyWallet": "0xe461f08b2f450c74486d68151388318f87ec9a34",
+      "side": "SELL",
+      "tokenId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
+      "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+      "size": 6.91,
+      "price": 0.982,
+      "timestamp": 1795912823,
+      "transactionHash": "0x896922a315f457dc6bd6dda7e616e1186a4fd8668374bbd627baaf616b05049b",
+      "title": "Xi Jinping out before 2027?",
+      "slug": "xi-jinping-out-before-2027",
+      "eventSlug": "xi-jinping-out-before-2027",
+      "outcome": "No",
+      "outcomeIndex": 1
+    },
+    {
+      "proxyWallet": "0x606ed7945996ae85a8002b05f83319c518b96b3a",
+      "side": "BUY",
+      "tokenId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
+      "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+      "size": 278,
+      "price": 0.983,
+      "timestamp": 1795911111,
+      "transactionHash": "0x0393fef17b202dc9bf211c3c15375a924ff411ef6e0fbc3e2c4b9dffe7d7f24d",
+      "title": "Xi Jinping out before 2027?",
+      "slug": "xi-jinping-out-before-2027",
+      "eventSlug": "xi-jinping-out-before-2027",
+      "outcome": "No",
+      "outcomeIndex": 1
+    },
+    {
+      "proxyWallet": "0x04560ce4285463cfddd87a334618beb15399c88a",
+      "side": "BUY",
+      "tokenId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
+      "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+      "size": 199.98,
+      "price": 0.982,
+      "timestamp": 1795910705,
+      "transactionHash": "0x88132ab21625f7f446e0fc0a81014fbdff45777423d2f99426cb73435cc652ce",
+      "title": "Xi Jinping out before 2027?",
+      "slug": "xi-jinping-out-before-2027",
+      "eventSlug": "xi-jinping-out-before-2027",
+      "outcome": "No",
+      "outcomeIndex": 1
+    }
+  ],
+  "pagination": {
+    "limit": 5,
+    "offset": 0,
+    "has_more": true,
+    "next_cursor": "eyJkYXRhIjp7InR5cGUiOiJ0cmFkZXMiLCJwYXJhbXMiOnsibCI6NSwidHMiOjE3OTU5MTA3MDUsInNxIjoiOTgxMzY4MTcwMDA1MjA1MTYwIiwiZCI6NX19LCJzaWciOiIyNzQxMzIwNjBmYjZhNmIxNWIxMjMxNjE1ZjBhMmYxZiJ9"
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "source": "https://gamma-api.polymarket.com/markets?limit=5&closed=false",
+  "count": 5,
+  "markets": [
+    {
+      "id": "559651",
+      "slug": "xi-jinping-out-before-2027",
+      "question": "Xi Jinping out before 2027?",
+      "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+      "version": "v1",
+      "active": true,
+      "closed": false,
+      "archived": false,
+      "acceptingOrders": true,
+      "enableOrderBook": true,
+      "endDate": "2027-01-01T04:59:00Z",
+      "startDate": "2025-07-03T20:37:00.228Z",
+      "volume": "17672685.0942",
+      "volume24hr": 132466.53306199997,
+      "liquidity": "274942.83495",
+      "description": "This market will resolve to \"Yes\" if China's General Secretary of the Communist Party, Xi Jinping, is removed from power for any length of time between July 3, 2025, and December 31, 2026, 11:59 PM ET. Otherwise, this market will resolve to \"No\".\n\nCCP General Secretary Xi Jinping will be considered removed from power if he announces his resignation from his role as General Secretary, or is otherwise dismissed, detained, disqualified, or otherwise loses his position or is prevented from fulfilling his duties as General Secretary within this market's timeframe.\n\nThe primary resolution source for this market will be a consensus of credible reporting.",
+      "resolutionSource": "",
+      "umaResolutionStatus": null,
+      "outcomes": [
+        {
+          "label": "Yes",
+          "price": "0.017",
+          "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401"
+        },
+        {
+          "label": "No",
+          "price": "0.983",
+          "assetId": "25659310674993675562345759665114759892400026242514633218387667107987341231962"
+        }
+      ],
+      "events": [
+        {
+          "id": "30828",
+          "slug": "xi-jinping-out-before-2027",
+          "title": "Xi Jinping out before 2027?"
+        }
+      ],
+      "assetIdSource": "clobTokenIds"
+    },
+    {
+      "id": "559652",
+      "slug": "will-gavin-newsom-win-the-2028-democratic-presidential-nomination-568",
+      "question": "Will Gavin Newsom win the 2028 Democratic presidential nomination?",
+      "conditionId": "0x0f49db97f71c68b1e42a6d16e3de93d85dbf7d4148e3f018eb79e88554be9f75",
+      "version": "v1",
+      "active": true,
+      "closed": false,
+      "archived": false,
+      "acceptingOrders": true,
+      "enableOrderBook": true,
+      "endDate": "2028-11-08T04:59:00Z",
+      "startDate": "2025-07-11T18:35:56.805Z",
+      "volume": "28894842.931783002",
+      "volume24hr": 34922.14998,
+      "liquidity": "556273.06033",
+      "description": "This market will resolve to “Yes” if the named individual wins and accepts the 2028 nomination of the Democratic Party for U.S. president. Otherwise, this market will resolve to “No”.\n\nThe resolution source for this market will be a consensus of official Democratic Party sources.\n\nAny replacement of the democratic nominee before election day will not change the resolution of the market.",
+      "resolutionSource": "",
+      "umaResolutionStatus": null,
+      "outcomes": [
+        {
+          "label": "Yes",
+          "price": "0.0885",
+          "assetId": "54533043819946592547517511176940999955633860128497669742211153063842200957669"
+        },
+        {
+          "label": "No",
+          "price": "0.9115",
+          "assetId": "87854174148074652060467921081181402357467303721471806610111179101805869578687"
+        }
+      ],
+      "events": [
+        {
+          "id": "30829",
+          "slug": "democratic-presidential-nominee-2028",
+          "title": "Democratic Presidential Nominee 2028"
+        }
+      ],
+      "assetIdSource": "clobTokenIds"
+    },
+    {
+      "id": "559653",
+      "slug": "will-alexandria-ocasio-cortez-win-the-2028-democratic-presidential-nomination-653",
+      "question": "Will Alexandria Ocasio-Cortez win the 2028 Democratic presidential nomination?",
+      "conditionId": "0xe6bcc2f1dd025ce5e1833190f7c60a71171c94f805df55b9ab0ded695ec93565",
+      "version": "v1",
+      "active": true,
+      "closed": false,
+      "archived": false,
+      "acceptingOrders": true,
+      "enableOrderBook": true,
+      "endDate": "2028-11-08T04:59:00Z",
+      "startDate": "2025-07-11T18:35:59.075Z",
+      "volume": "16293496.704141004",
+      "volume24hr": 2425.809935,
+      "liquidity": "403230.43465",
+      "description": "This market will resolve to “Yes” if the named individual wins and accepts the 2028 nomination of the Democratic Party for U.S. president. Otherwise, this market will resolve to “No”.\n\nThe resolution source for this market will be a consensus of official Democratic Party sources.\n\nAny replacement of the democratic nominee before election day will not change the resolution of the market.",
+      "resolutionSource": "",
+      "umaResolutionStatus": null,
+      "outcomes": [
+        {
+          "label": "Yes",
+          "price": "0.1705",
+          "assetId": "107064985435494333113391038470401719113272800530429703182710416066774068907304"
+        },
+        {
+          "label": "No",
+          "price": "0.8295",
+          "assetId": "65176072261324737856085688071627118509549293922582857186996392180609764586527"
+        }
+      ],
+      "events": [
+        {
+          "id": "30829",
+          "slug": "democratic-presidential-nominee-2028",
+          "title": "Democratic Presidential Nominee 2028"
+        }
+      ],
+      "assetIdSource": "clobTokenIds"
+    },
+    {
+      "id": "559654",
+      "slug": "will-pete-buttigieg-win-the-2028-democratic-presidential-nomination-687",
+      "question": "Will Pete Buttigieg win the 2028 Democratic presidential nomination?",
+      "conditionId": "0x4c325469d9b516ef4e6b8f73a81a12607dec075e3c2fd454f91765aaeafc4760",
+      "version": "v1",
+      "active": true,
+      "closed": false,
+      "archived": false,
+      "acceptingOrders": true,
+      "enableOrderBook": true,
+      "endDate": "2028-11-08T04:59:00Z",
+      "startDate": "2025-07-11T18:35:58.818Z",
+      "volume": "12873863.035730999",
+      "volume24hr": 16795.507896000003,
+      "liquidity": "593276.16872",
+      "description": "This market will resolve to “Yes” if the named individual wins and accepts the 2028 nomination of the Democratic Party for U.S. president. Otherwise, this market will resolve to “No”.\n\nThe resolution source for this market will be a consensus of official Democratic Party sources.\n\nAny replacement of the democratic nominee before election day will not change the resolution of the market.",
+      "resolutionSource": "",
+      "umaResolutionStatus": null,
+      "outcomes": [
+        {
+          "label": "Yes",
+          "price": "0.0565",
+          "assetId": "91031279171981959197361710127213577102576826515163085396576756946418341946256"
+        },
+        {
+          "label": "No",
+          "price": "0.9435",
+          "assetId": "18494065527924073750217237765784380365430319396356251245973222791140100738948"
+        }
+      ],
+      "events": [
+        {
+          "id": "30829",
+          "slug": "democratic-presidential-nominee-2028",
+          "title": "Democratic Presidential Nominee 2028"
+        }
+      ],
+      "assetIdSource": "clobTokenIds"
+    },
+    {
+      "id": "559655",
+      "slug": "will-josh-shapiro-win-the-2028-democratic-presidential-nomination-977",
+      "question": "Will Josh Shapiro win the 2028 Democratic presidential nomination?",
+      "conditionId": "0xd65891729ce093cc12236856837eba1a0872fc7998fd4294c21346f7db68079c",
+      "version": "v1",
+      "active": true,
+      "closed": false,
+      "archived": false,
+      "acceptingOrders": true,
+      "enableOrderBook": true,
+      "endDate": "2028-11-08T04:59:00Z",
+      "startDate": "2025-07-11T18:36:01.098Z",
+      "volume": "11611587.743644003",
+      "volume24hr": 936.73,
+      "liquidity": "346428.40429",
+      "description": "This market will resolve to “Yes” if the named individual wins and accepts the 2028 nomination of the Democratic Party for U.S. president. Otherwise, this market will resolve to “No”.\n\nThe resolution source for this market will be a consensus of official Democratic Party sources.\n\nAny replacement of the democratic nominee before election day will not change the resolution of the market.",
+      "resolutionSource": "",
+      "umaResolutionStatus": null,
+      "outcomes": [
+        {
+          "label": "Yes",
+          "price": "0.0615",
+          "assetId": "71169839497420596285841847514123589847893415750912355173877524195175834054354"
+        },
+        {
+          "label": "No",
+          "price": "0.9385",
+          "assetId": "55290827599553280245963175724940496753557722439999671239772487781170052583987"
+        }
+      ],
+      "events": [
+        {
+          "id": "30829",
+          "slug": "democratic-presidential-nominee-2028",
+          "title": "Democratic Presidential Nominee 2028"
+        }
+      ],
+      "assetIdSource": "clobTokenIds"
+    }
+  ]
+}

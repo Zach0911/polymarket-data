@@ -1,0 +1,97 @@
+# polymarket-data
+
+[English](README.md) | 简体中文
+
+Cursor/Agent Plugin，只查询 **Polymarket 官方公开实时数据**：市场列表、价格与盘口、近期公开成交。
+
+本插件只做数据查询。它不下单、不提交投注、不管理钱包，也不提供交易或投资建议。
+
+**本插件为非官方插件，与 Polymarket 没有隶属关系，也未获其背书。** 使用不需要 Polymarket 账号或 API key。MCP 服务端基于 Node.js 18+，无 npm 依赖。
+
+使用的官方接口：
+
+- Gamma API：`https://gamma-api.polymarket.com` — 市场目录与元数据
+- CLOB API：`https://clob.polymarket.com` — 价格与盘口
+- Data API v2：`https://data-api.polymarket.com/v2` — 公开成交流
+
+出处：[Polymarket API](https://docs.polymarket.com/getting-started/api)、[Discover Markets](https://docs.polymarket.com/market-data/discover-markets)、[Prices and Order Books](https://docs.polymarket.com/market-data/prices-order-books)、[Data API v2](https://docs.polymarket.com/api-reference/data-api/overview)。
+
+## 数据结构
+
+- `Market = { id, slug, question, conditionId, version, active, closed, archived, acceptingOrders, enableOrderBook, startDate, endDate, volume, volume24hr, liquidity, description, resolutionSource, umaResolutionStatus, outcomes: Outcome[], events: EventRef[], assetIdSource }`
+- `Outcome = { label, price, assetId }` — label 与 price 取自官方 `outcomes` / `outcomePrices`（JSON 编码字符串，按下标对应）；`assetId` 在 `version` 为 `v2` 时取 `positionIds[i]`，为 `v1` 时解析 `clobTokenIds[i]`
+- `EventRef = { id, slug, title }`
+- `OrderBook = { market, assetId, timestamp, hash, bids: OrderBookLevel[], asks: OrderBookLevel[], minOrderSize, tickSize, negRisk, lastTradePrice }`
+- `OrderBookLevel = { price, size }`
+- `PriceQuote = { assetId, buyPrice, sellPrice, midpoint, spread, lastTradePrice, lastTradeSide }` — `buyPrice` / `sellPrice` 取自官方 `GET /price?side=BUY` 与 `GET /price?side=SELL` 的 `price` 字段
+- `Trade = { proxyWallet, side, tokenId, conditionId, size, price, timestamp, transactionHash, title, slug, eventSlug, outcome, outcomeIndex }`
+- `TradePage = { trades: Trade[], pagination: { limit, offset, has_more, next_cursor } }`
+
+## 工具
+
+| 工具 | 官方接口 | 返回 |
+| --- | --- | --- |
+| `list_markets` | `GET https://gamma-api.polymarket.com/markets` | `{ source, count, markets: Market[] }` |
+| `get_market` | `GET /markets/{id}` 或 `GET /markets/slug/{slug}` | `{ source, market: Market }` |
+| `get_order_book` | `GET https://clob.polymarket.com/book?token_id=` | `{ source, orderBook: OrderBook }` |
+| `get_prices` | `GET /price?side=BUY`、`GET /price?side=SELL`、`GET /midpoint`、`GET /spread`、`GET /last-trade-price` | `{ sources, priceQuote: PriceQuote }` |
+| `list_trades` | `GET https://data-api.polymarket.com/v2/trades` | `{ source, trades: Trade[], pagination }` |
+
+## 认证
+
+**这些工具不需要账号或 API key。**
+
+- [API](https://docs.polymarket.com/getting-started/api)：“Public market data is available without credentials.”
+- [Discover Markets](https://docs.polymarket.com/market-data/discover-markets)：“This data is public and does not require authentication.”
+- Gamma 列表/详情 OpenAPI：`security: []`
+- CLOB 盘口 OpenAPI：`security: []`
+- [Data API v2](https://docs.polymarket.com/api-reference/data-api/overview)：“No API key or authentication is required.”
+
+CLOB 的 L1/L2 凭证只用于私有请求（下单与账户数据）。本插件不封装这些接口。
+
+## 私有备份状态
+
+本仓库是 ZHANG 及经其明确同意的极小范围的私有备份。它没有提交到 Cursor Marketplace 或 cursor.directory。未经所有者批准，不要转为公开，也不要外传本安装说明。
+
+## 安装（Cursor IDE）
+
+本插件是一个 Agent Plugin，根目录包含 `plugin.json`、`mcp.json` 和 `skills/`。安装请使用本地副本。在 IDE 里只填 git URL 并非官方文档证实的标准安装方式。
+
+1. 安装 Node.js 18 或更高版本，用 `node --version` 确认。不需要执行 `npm install`。
+2. 把本私有仓库克隆到普通工作目录：
+
+   ```bash
+   git clone https://github.com/Zach0911/polymarket-data.git
+   ```
+
+3. 将克隆出来的插件目录**复制**到 `~/.cursor/plugins/local/polymarket-data`。必须是真实复制；不要从该目录之外做符号链接，Cursor 会跳过这类符号链接。
+4. 重启 Cursor，或执行 `Developer: Reload Window`。
+5. 打开 Customize，确认 `polymarket-data` 的 skill 与 MCP 服务端都已出现。
+
+仓库里的 `mcp.json` 有意使用 `${CURSOR_PLUGIN_ROOT}` 指定服务端路径与工作目录。不要换成 `${PLUGIN_ROOT}`；Cursor 当前文档不会在 `mcp.json` 中展开 `${PLUGIN_ROOT}`。
+
+### 已知的本地安装限制
+
+- Grok Bot 不会从 `~/.cursor/plugins/local` 加载插件，只加载 Cursor 仪表盘/市场里的插件。
+- 托管的 Cloud Agent 不读取你机器上的本地插件目录。
+- 企业计划可能关闭 **Allow Local Plugin Imports**；关闭时 Cursor 会跳过本地插件目录。
+- 若市场上已安装同名插件，Cursor 可能两份都加载。
+
+## 验证记录快照
+
+`prove-evidence/` 保留的是 **2026-11-29 09:57（Asia/Shanghai）** 那次本地 prove 的结果，起始时间 `2026-11-29T01:57:18.804Z`。MCP 初始化、工具发现，以及 5 个工具的实盘调用全部通过。这是历史证据，不是本次备份过程中重新做的验证。
+
+`scripts/prove-local.mjs` 可重跑实盘 MCP 调用，并覆盖这些证据文件。`scripts/validate-schema.py` 使用 `/tmp/agent-plugin-schemas` 下的 schema 校验两份清单，依赖 Python `jsonschema` 包。两个脚本均原样保留。
+
+## 目录结构
+
+```
+plugin.json
+mcp.json
+server.mjs
+skills/polymarket-data/SKILL.md
+prove-evidence/
+scripts/
+README.md
+README.zh-CN.md
+```
