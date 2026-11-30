@@ -8,7 +8,10 @@
  * No order placement, wallet auth, or trade advice.
  */
 
-const VERSION = "0.1.0";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const VERSION = "0.2.0";
 const PROTOCOL_VERSION = "2024-11-05";
 const USER_AGENT = `polymarket-data-plugin/${VERSION}`;
 const FETCH_TIMEOUT_MS = 20000;
@@ -39,6 +42,74 @@ const LIST_MARKET_PARAMS = [
   "end_date_min",
   "end_date_max",
 ];
+
+const LIST_EVENT_PARAMS = [
+  "limit",
+  "after_cursor",
+  "closed",
+  "order",
+  "ascending",
+  "id",
+  "slug",
+  "tag_id",
+  "tag_slug",
+  "exclude_tag_id",
+  "series_id",
+  "title_search",
+  "start_date_min",
+  "start_date_max",
+  "end_date_min",
+  "end_date_max",
+  "liquidity_min",
+  "liquidity_max",
+  "volume_min",
+  "volume_max",
+  "featured",
+  "ended",
+  "recurrence",
+  "related_tags",
+  "version",
+  "parent_event_id",
+];
+
+// Gamma multi-value query keys: repeated params (id=1&id=2), not comma-joined.
+const EVENT_MULTI_VALUE_PARAMS = [
+  "id",
+  "slug",
+  "tag_id",
+  "exclude_tag_id",
+  "series_id",
+  "version",
+];
+
+const SEARCH_PARAMS = [
+  "q",
+  "limit_per_type",
+  "page",
+  "sort",
+  "ascending",
+  "cache",
+  "events_status",
+  "events_tag",
+  "exclude_tag_id",
+  "keep_closed_markets",
+  "optimized",
+  "search_tags",
+  "presets",
+  "recurrence",
+];
+
+const TAG_PARAMS = [
+  "limit",
+  "offset",
+  "order",
+  "ascending",
+  "is_carousel",
+  "include_template",
+];
+
+const PRICE_HISTORY_INTERVALS = ["max", "1m", "1w", "1d", "6h", "1h"];
+const MAX_PRICE_HISTORY_WINDOW_SECONDS = 15 * 24 * 60 * 60;
 
 const TRADE_PARAMS = [
   "user",
@@ -176,17 +247,118 @@ function mapTrade(raw) {
   };
 }
 
-async function fetchJson(url, { method = "GET" } = {}) {
+function mapTagRef(raw) {
+  if (!raw || typeof raw !== "object") return raw;
+  return {
+    id: raw.id ?? null,
+    label: raw.label ?? null,
+    slug: raw.slug ?? null,
+  };
+}
+
+function mapTag(raw) {
+  if (!raw || typeof raw !== "object") return raw;
+  return {
+    ...mapTagRef(raw),
+    activeEventsCount: raw.activeEventsCount ?? null,
+    isCarousel: raw.isCarousel ?? null,
+  };
+}
+
+function mapEvent(raw) {
+  if (!raw || typeof raw !== "object") return raw;
+  return {
+    id: raw.id ?? null,
+    slug: raw.slug ?? null,
+    title: raw.title ?? null,
+    description: raw.description ?? null,
+    resolutionSource: raw.resolutionSource ?? null,
+    category: raw.category ?? null,
+    active: raw.active ?? null,
+    closed: raw.closed ?? null,
+    archived: raw.archived ?? null,
+    featured: raw.featured ?? null,
+    startDate: raw.startDate ?? null,
+    endDate: raw.endDate ?? null,
+    closedTime: raw.closedTime ?? null,
+    volume: raw.volume ?? null,
+    volume24hr: raw.volume24hr ?? null,
+    volume1wk: raw.volume1wk ?? null,
+    volume1mo: raw.volume1mo ?? null,
+    liquidity: raw.liquidity ?? null,
+    openInterest: raw.openInterest ?? null,
+    commentCount: raw.commentCount ?? null,
+    negRisk: raw.negRisk ?? null,
+    tags: Array.isArray(raw.tags) ? raw.tags.map(mapTagRef) : [],
+    markets: Array.isArray(raw.markets) ? raw.markets.map(mapMarket) : [],
+  };
+}
+
+function mapPricePoint(raw) {
+  if (!raw || typeof raw !== "object") return raw;
+  const seconds = typeof raw.timestamp === "number" ? raw.timestamp : null;
+  return {
+    timestamp: raw.timestamp ?? null,
+    time: seconds == null ? null : new Date(seconds * 1000).toISOString(),
+    price: raw.price ?? null,
+    resolutionSeconds: raw.resolution_seconds ?? null,
+  };
+}
+
+function mapHolder(raw) {
+  if (!raw || typeof raw !== "object") return raw;
+  return {
+    wallet: raw.proxy_wallet ?? null,
+    assetId: raw.token_id ?? null,
+    // Official API uses 999 as "unknown outcome index".
+    outcomeIndex: raw.outcome_index === 999 ? null : (raw.outcome_index ?? null),
+    amount: raw.amount ?? null,
+    name: raw.name || null,
+    pseudonym: raw.pseudonym || null,
+    displayUsernamePublic: raw.display_username_public ?? null,
+    verified: raw.verified ?? null,
+    avgPrice: raw.avg_price ?? null,
+    entryCostUsdc: raw.entry_cost_usdc ?? null,
+    currentPrice: raw.current_price ?? null,
+    currentValue: raw.current_value ?? null,
+    realizedPnl: raw.realized_pnl ?? null,
+    unrealizedPnl: raw.unrealized_pnl ?? null,
+    totalPnl: raw.total_pnl ?? null,
+  };
+}
+
+function mapHolderGroup(raw) {
+  if (!raw || typeof raw !== "object") return raw;
+  return {
+    assetId: raw.token_id ?? null,
+    holders: Array.isArray(raw.holders) ? raw.holders.map(mapHolder) : [],
+  };
+}
+
+function mapOpenInterest(raw) {
+  if (!raw || typeof raw !== "object") return raw;
+  return {
+    // Official API returns the literal "GLOBAL" for the platform-wide aggregate.
+    conditionId: raw.condition_id === "GLOBAL" ? null : (raw.condition_id ?? null),
+    scope: raw.condition_id === "GLOBAL" ? "global" : "market",
+    valueUsdc: raw.value ?? null,
+  };
+}
+
+async function fetchJson(url, { method = "GET", json } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
+    const headers = {
+      Accept: "application/json",
+      "User-Agent": USER_AGENT,
+    };
+    if (json !== undefined) headers["Content-Type"] = "application/json";
     const response = await fetch(url, {
       method,
       signal: controller.signal,
-      headers: {
-        Accept: "application/json",
-        "User-Agent": USER_AGENT,
-      },
+      headers,
+      body: json === undefined ? undefined : JSON.stringify(json),
     });
     const text = await response.text();
     let body;
@@ -213,9 +385,26 @@ function urlWithQuery(base, path, params) {
   const url = new URL(path, base.endsWith("/") ? base : base + "/");
   for (const [key, value] of Object.entries(params)) {
     if (value === undefined || value === null || value === "") continue;
+    if (Array.isArray(value)) {
+      for (const item of value) url.searchParams.append(key, String(item));
+      continue;
+    }
     url.searchParams.set(key, String(value));
   }
   return url;
+}
+
+/** Accept "a,b", ["a","b"], or a single value; return trimmed non-empty strings. */
+function toList(value) {
+  if (value === undefined || value === null || value === "") return [];
+  const items = Array.isArray(value) ? value : String(value).split(",");
+  return items.map((item) => String(item).trim()).filter(Boolean);
+}
+
+function requireTokenId(args, toolName) {
+  const tokenId = args?.token_id ?? args?.tokenId ?? args?.asset_id ?? args?.assetId;
+  if (!tokenId) throw new Error(`${toolName} requires token_id (CLOB asset / outcome ID)`);
+  return String(tokenId);
 }
 
 function pickParams(args, allowed) {
@@ -317,6 +506,217 @@ async function listTrades(args) {
     trades: data,
     pagination: body?.pagination ?? null,
   };
+}
+
+// ─── v2: price history (Data API v2) ───
+
+async function getPriceHistory(args) {
+  const tokenId = requireTokenId(args, "get_price_history");
+  const { interval, start, end, as_of: asOf, bucket_seconds: bucketSeconds } = args ?? {};
+
+  // Official modes are mutually exclusive: interval | start(+end) | as_of.
+  const modes = [interval != null, start != null, asOf != null].filter(Boolean).length;
+  if (modes !== 1) {
+    throw new Error("get_price_history requires exactly one of: interval, start, as_of");
+  }
+  if (end != null && start == null) {
+    throw new Error("get_price_history: end requires start");
+  }
+  if (interval != null && !PRICE_HISTORY_INTERVALS.includes(interval)) {
+    throw new Error(`get_price_history: interval must be one of ${PRICE_HISTORY_INTERVALS.join(", ")}`);
+  }
+  if (start != null) {
+    const upper = end ?? Math.floor(Date.now() / 1000);
+    if (upper < start) throw new Error("get_price_history: end must not precede start");
+    if (upper - start > MAX_PRICE_HISTORY_WINDOW_SECONDS) {
+      throw new Error("get_price_history: start to end must span at most 15 days; use interval for longer ranges");
+    }
+  }
+  if (asOf != null && (bucketSeconds != null || args.cursor != null || args.limit != null)) {
+    throw new Error("get_price_history: as_of cannot be combined with bucket_seconds, cursor, or limit");
+  }
+
+  const url = urlWithQuery(DATA, "prices-history", {
+    token_id: tokenId,
+    interval,
+    start,
+    end,
+    as_of: asOf,
+    bucket_seconds: bucketSeconds,
+    limit: args.limit,
+    cursor: args.cursor,
+  });
+  const body = await fetchJson(url);
+  const points = Array.isArray(body?.data) ? body.data.map(mapPricePoint) : [];
+  return {
+    source: url.toString(),
+    assetId: tokenId,
+    count: points.length,
+    points,
+    pagination: body?.pagination ?? null,
+  };
+}
+
+// ─── v2: events (Gamma) ───
+
+async function listEvents(args) {
+  const params = pickParams(args, LIST_EVENT_PARAMS);
+  if (params.limit == null) params.limit = 10;
+  // Alias the public `cursor` name onto Gamma's keyset query key.
+  if (params.after_cursor == null && args?.cursor) params.after_cursor = args.cursor;
+  for (const key of EVENT_MULTI_VALUE_PARAMS) {
+    if (params[key] != null) params[key] = toList(params[key]);
+  }
+  const url = urlWithQuery(GAMMA, "events/keyset", params);
+  const body = await fetchJson(url);
+  const events = Array.isArray(body?.events) ? body.events.map(mapEvent) : [];
+  return {
+    source: url.toString(),
+    count: events.length,
+    events,
+    nextCursor: body?.next_cursor ?? null,
+  };
+}
+
+async function getEvent(args) {
+  let path;
+  if (args?.id) path = `events/${encodeURIComponent(String(args.id))}`;
+  else if (args?.slug) path = `events/slug/${encodeURIComponent(String(args.slug))}`;
+  else throw new Error("get_event requires id or slug");
+  const url = urlWithQuery(GAMMA, path, {});
+  const body = await fetchJson(url);
+  return { source: url.toString(), event: mapEvent(body) };
+}
+
+// ─── v2: search & tags (Gamma) ───
+
+async function searchMarkets(args) {
+  const q = typeof args?.q === "string" ? args.q.trim() : "";
+  if (!q) throw new Error("search_markets requires a non-empty q");
+  const params = pickParams(args, SEARCH_PARAMS);
+  params.q = q;
+  if (params.limit_per_type == null) params.limit_per_type = 10;
+  if (params.page == null) params.page = 1;
+  for (const key of ["events_tag", "exclude_tag_id", "presets"]) {
+    if (params[key] != null) params[key] = toList(params[key]);
+  }
+  const url = urlWithQuery(GAMMA, "public-search", params);
+  const body = await fetchJson(url);
+  const events = Array.isArray(body?.events) ? body.events.map(mapEvent) : [];
+  const tags = Array.isArray(body?.tags)
+    ? body.tags.map((tag) => ({ ...mapTagRef(tag), eventCount: tag?.event_count ?? null }))
+    : [];
+  return {
+    source: url.toString(),
+    events,
+    tags,
+    pagination: {
+      page: Number(params.page),
+      hasMore: body?.pagination?.hasMore ?? false,
+      totalResults: body?.pagination?.totalResults ?? null,
+    },
+  };
+}
+
+async function listTags(args) {
+  const params = pickParams(args, TAG_PARAMS);
+  if (params.limit == null) params.limit = 20;
+  const url = urlWithQuery(GAMMA, "tags", params);
+  const body = await fetchJson(url);
+  const tags = Array.isArray(body) ? body.map(mapTag) : [];
+  return { source: url.toString(), count: tags.length, tags };
+}
+
+// ─── v2: holders & open interest (Data API v2) ───
+
+function requireConditionList(args, toolName, { required }) {
+  const ids = toList(args?.condition ?? args?.condition_id ?? args?.conditionId);
+  // Official API dedupes case-insensitively and caps at 20 distinct ids.
+  // Note: `new Map(entries)` would keep the LAST casing on duplicate keys;
+  // we want first-seen casing, so dedupe explicitly.
+  const seen = new Map();
+  for (const id of ids) {
+    const key = id.toLowerCase();
+    if (!seen.has(key)) seen.set(key, id);
+  }
+  const distinct = [...seen.values()];
+  if (required && distinct.length === 0) throw new Error(`${toolName} requires condition (market conditionId)`);
+  if (distinct.length > 20) throw new Error(`${toolName}: at most 20 distinct condition ids`);
+  return distinct;
+}
+
+async function listHolders(args) {
+  const conditions = requireConditionList(args, "list_holders", { required: true });
+  const includePnl = args?.include_pnl === true;
+  if (includePnl && conditions.length !== 1) {
+    throw new Error("list_holders: include_pnl requires exactly one condition");
+  }
+  // Smaller default than the API's 100 to keep MCP responses compact.
+  const limit = args?.limit ?? 20;
+  if (includePnl && limit > 100) {
+    throw new Error("list_holders: include_pnl supports limit at most 100");
+  }
+  const url = urlWithQuery(DATA, "holders", {
+    condition: conditions.join(","),
+    limit,
+    cursor: args?.cursor,
+    min_balance: args?.min_balance,
+    include_pnl: includePnl ? true : undefined,
+  });
+  const body = await fetchJson(url);
+  const outcomes = Array.isArray(body?.data) ? body.data.map(mapHolderGroup) : [];
+  return {
+    source: url.toString(),
+    amountUnit: "shares",
+    outcomes,
+    pagination: body?.pagination ?? null,
+  };
+}
+
+async function getOpenInterest(args) {
+  const conditions = requireConditionList(args, "get_open_interest", { required: false });
+  const url = urlWithQuery(DATA, "oi", {
+    condition: conditions.length ? conditions.join(",") : undefined,
+  });
+  const body = await fetchJson(url);
+  const rows = Array.isArray(body?.data) ? body.data.map(mapOpenInterest) : [];
+  return { source: url.toString(), openInterest: rows };
+}
+
+// ─── v2: batch CLOB reads ───
+
+function requireTokenIdList(args, toolName) {
+  const ids = toList(args?.token_ids ?? args?.tokenIds ?? args?.asset_ids ?? args?.assetIds);
+  if (ids.length === 0) throw new Error(`${toolName} requires token_ids (one or more CLOB asset IDs)`);
+  return [...new Set(ids)];
+}
+
+async function getBatchPrices(args) {
+  const tokenIds = requireTokenIdList(args, "get_batch_prices");
+  const sides = args?.side ? [String(args.side).toUpperCase()] : ["BUY", "SELL"];
+  for (const side of sides) {
+    if (side !== "BUY" && side !== "SELL") throw new Error("get_batch_prices: side must be BUY or SELL");
+  }
+  const payload = tokenIds.flatMap((tokenId) => sides.map((side) => ({ token_id: tokenId, side })));
+  const url = urlWithQuery(CLOB, "prices", {});
+  const body = await fetchJson(url, { method: "POST", json: payload });
+  const prices = tokenIds.map((tokenId) => ({
+    assetId: tokenId,
+    buyPrice: body?.[tokenId]?.BUY ?? null,
+    sellPrice: body?.[tokenId]?.SELL ?? null,
+  }));
+  return { source: `POST ${url.toString()}`, prices };
+}
+
+async function getBatchOrderBooks(args) {
+  const tokenIds = requireTokenIdList(args, "get_batch_order_books");
+  const url = urlWithQuery(CLOB, "books", {});
+  const body = await fetchJson(url, {
+    method: "POST",
+    json: tokenIds.map((tokenId) => ({ token_id: tokenId })),
+  });
+  const orderBooks = Array.isArray(body) ? body.map(mapOrderBook) : [];
+  return { source: `POST ${url.toString()}`, count: orderBooks.length, orderBooks };
 }
 
 const TOOLS = [
@@ -423,6 +823,174 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: "get_price_history",
+    description:
+      "Fetch historical prices for one outcome token from the official Data API v2 (GET https://data-api.polymarket.com/v2/prices-history). Use exactly one mode: interval (relative window), start/end (absolute window, at most 15 days), or as_of (single price at an instant). Each point has timestamp (epoch seconds), ISO time, and price (implied probability 0–1). token_id is Market.outcomes[].assetId. Public, no auth.",
+    inputSchema: {
+      type: "object",
+      required: ["token_id"],
+      properties: {
+        token_id: { type: "string", description: "Required. Outcome asset ID (Market.outcomes[].assetId)." },
+        interval: {
+          type: "string",
+          enum: PRICE_HISTORY_INTERVALS,
+          description: "Relative window: max, 1m (month), 1w, 1d, 6h, 1h. Exclusive with start and as_of.",
+        },
+        start: { type: "integer", description: "Window start, epoch seconds. Exclusive with interval and as_of." },
+        end: { type: "integer", description: "Window end, epoch seconds; requires start. start to end must span at most 15 days." },
+        as_of: { type: "integer", description: "Epoch seconds; returns the price at that instant. Exclusive with other modes." },
+        bucket_seconds: {
+          type: "integer",
+          minimum: 60,
+          maximum: 86400,
+          description: "Point spacing in seconds. Minimum 600 for interval max/1m, 300 for 1w, otherwise 60.",
+        },
+        limit: { type: "integer", maximum: 10000, description: "Max points per page." },
+        cursor: { type: "string", description: "pagination.next_cursor from a prior page." },
+      },
+    },
+  },
+  {
+    name: "list_events",
+    description:
+      "List Polymarket events from the official Gamma API (GET https://gamma-api.polymarket.com/events/keyset). An event groups related markets, e.g. one election with a market per candidate. Each event includes its markets with outcomes and asset IDs. Paginate with nextCursor. Public, no auth. Default limit 10.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        limit: { type: "integer", minimum: 1, description: "Page size." },
+        cursor: { type: "string", description: "nextCursor from a prior page (sent as after_cursor)." },
+        closed: { description: "false (default on API) for open events, true for closed, or \"any\"." },
+        order: { type: "string", description: "Field to order by, e.g. volume24hr, volume, liquidity, startDate, endDate." },
+        ascending: { type: "boolean" },
+        title_search: { type: "string", description: "Substring match on event title." },
+        tag_id: { description: "Tag id or list (see list_tags)." },
+        tag_slug: { type: "string", description: "Tag slug, e.g. politics, crypto, sports." },
+        exclude_tag_id: { description: "Tag id or list to exclude." },
+        id: { description: "Event id or list." },
+        slug: { description: "Event slug or list." },
+        featured: { type: "boolean" },
+        ended: { type: "boolean" },
+        volume_min: { type: "number" },
+        volume_max: { type: "number" },
+        liquidity_min: { type: "number" },
+        liquidity_max: { type: "number" },
+        start_date_min: { type: "string", description: "ISO 8601 datetime." },
+        start_date_max: { type: "string", description: "ISO 8601 datetime." },
+        end_date_min: { type: "string", description: "ISO 8601 datetime." },
+        end_date_max: { type: "string", description: "ISO 8601 datetime." },
+      },
+    },
+  },
+  {
+    name: "get_event",
+    description:
+      "Fetch one event from the official Gamma API: GET /events/{id} or GET /events/slug/{slug}. Returns the event with all its markets (outcomes, prices, asset IDs), tags, volume, liquidity, and open interest. Public, no auth. Provide id or slug.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { description: "Gamma event id." },
+        slug: { description: "Event slug, as in polymarket.com/event/{slug}." },
+      },
+    },
+  },
+  {
+    name: "search_markets",
+    description:
+      "Keyword search over Polymarket events (with their markets) and tags via the official Gamma API (GET https://gamma-api.polymarket.com/public-search). Use this to discover markets by topic when no slug or id is known. Page numbers start at 1. Public, no auth.",
+    inputSchema: {
+      type: "object",
+      required: ["q"],
+      properties: {
+        q: { type: "string", description: "Required. Search text." },
+        limit_per_type: { type: "integer", minimum: 1, description: "Results per type (events, tags). Default 10." },
+        page: { type: "integer", minimum: 1, description: "1-based page number. Default 1." },
+        sort: { type: "string", description: "Official sort field." },
+        ascending: { type: "boolean" },
+        events_status: { type: "string", description: "Event status filter, e.g. active." },
+        events_tag: { description: "Tag slug or list to restrict events." },
+        exclude_tag_id: { description: "Tag id or list to exclude." },
+        keep_closed_markets: { type: "integer", description: "Official flag (0 or 1): keep closed markets inside returned events." },
+        search_tags: { type: "boolean", description: "Also search tags." },
+        recurrence: { type: "string", enum: ["daily", "weekly", "monthly"] },
+      },
+    },
+  },
+  {
+    name: "list_tags",
+    description:
+      "List Polymarket tags (categories such as Politics, Crypto, Sports) from the official Gamma API (GET https://gamma-api.polymarket.com/tags). Use the returned id or slug with list_events tag_id / tag_slug. Public, no auth. Default limit 20, max 100.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        limit: { type: "integer", minimum: 1, maximum: 100 },
+        offset: { type: "integer", minimum: 0 },
+        order: { type: "string" },
+        ascending: { type: "boolean" },
+        is_carousel: { type: "boolean", description: "Only tags shown in the site carousel." },
+      },
+    },
+  },
+  {
+    name: "list_holders",
+    description:
+      "List top holders per outcome for one or more markets from the official Data API v2 (GET https://data-api.polymarket.com/v2/holders). Holders are public wallets ordered by holding size; amount is in shares. include_pnl adds entry cost, current value, and PnL (requires exactly one condition, limit ≤ 100). Public, no auth. Default limit 20 per outcome. Do not use to profile or target individuals.",
+    inputSchema: {
+      type: "object",
+      required: ["condition"],
+      properties: {
+        condition: {
+          description: "Required. Market conditionId, or comma-separated list / array of at most 20. Aliases: condition_id, conditionId.",
+        },
+        limit: { type: "integer", minimum: 1, maximum: 1000, description: "Holders per outcome. Default 20." },
+        cursor: { type: "string", description: "pagination.next_cursor from a prior page." },
+        min_balance: { type: "number", minimum: 0, description: "Minimum holding in shares." },
+        include_pnl: { type: "boolean", description: "Include position economics; one condition only." },
+      },
+    },
+  },
+  {
+    name: "get_open_interest",
+    description:
+      "Fetch open interest (total value of outstanding positions, in USDC) from the official Data API v2 (GET https://data-api.polymarket.com/v2/oi). Pass condition for specific markets, or omit for the platform-wide total (returned with scope \"global\"). A missing row means the market is not served. Public, no auth.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        condition: {
+          description: "Market conditionId, or comma-separated list / array of at most 20. Omit for the global total.",
+        },
+      },
+    },
+  },
+  {
+    name: "get_batch_prices",
+    description:
+      "Fetch live buy and sell prices for many outcome tokens in one request from the official CLOB (POST https://clob.polymarket.com/prices). Use instead of calling get_prices repeatedly. Public read, no auth.",
+    inputSchema: {
+      type: "object",
+      required: ["token_ids"],
+      properties: {
+        token_ids: {
+          description: "Required. Outcome asset IDs: array or comma-separated string.",
+        },
+        side: { type: "string", enum: ["BUY", "SELL"], description: "Only one side. Omit for both." },
+      },
+    },
+  },
+  {
+    name: "get_batch_order_books",
+    description:
+      "Fetch order books for many outcome tokens in one request from the official CLOB (POST https://clob.polymarket.com/books). Each book has the same shape as get_order_book. Public read, no auth.",
+    inputSchema: {
+      type: "object",
+      required: ["token_ids"],
+      properties: {
+        token_ids: {
+          description: "Required. Outcome asset IDs: array or comma-separated string.",
+        },
+      },
+    },
+  },
 ];
 
 const TOOL_HANDLERS = {
@@ -431,6 +999,15 @@ const TOOL_HANDLERS = {
   get_order_book: getOrderBook,
   get_prices: getPrices,
   list_trades: listTrades,
+  get_price_history: getPriceHistory,
+  list_events: listEvents,
+  get_event: getEvent,
+  search_markets: searchMarkets,
+  list_tags: listTags,
+  list_holders: listHolders,
+  get_open_interest: getOpenInterest,
+  get_batch_prices: getBatchPrices,
+  get_batch_order_books: getBatchOrderBooks,
 };
 
 function ok(id, result) {
@@ -534,4 +1111,27 @@ async function main() {
   process.stdin.on("end", () => process.exit(0));
 }
 
-main();
+// Only start stdio when run directly, so tests can import the handlers.
+// Compare resolved real paths: mcp.json may launch via a symlinked plugin root.
+function isDirectRun() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectRun()) main();
+
+export {
+  TOOLS,
+  TOOL_HANDLERS,
+  handleRequest,
+  mapEvent,
+  mapHolder,
+  mapOpenInterest,
+  mapPricePoint,
+  toList,
+  urlWithQuery,
+};
