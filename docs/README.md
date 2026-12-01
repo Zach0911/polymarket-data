@@ -19,4 +19,6 @@
 
 | 文档 | 状态 |
 |---|---|
-| [prd-v2-data-expansion.md](prd-v2-data-expansion.md) | 草稿 |
+| [prd-v2-data-expansion.md](prd-v2-data-expansion.md) | 已完成 |
+| [prd-v3-usability-and-resolution.md](prd-v3-usability-and-resolution.md) | 草稿 |
+| [handoff-v0.2.0-prove.md](handoff-v0.2.0-prove.md) | 验证交接记录（v0.2.0） |
