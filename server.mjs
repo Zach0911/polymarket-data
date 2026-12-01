@@ -11,7 +11,7 @@
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 const PROTOCOL_VERSION = "2024-11-05";
 const USER_AGENT = `polymarket-data-plugin/${VERSION}`;
 const FETCH_TIMEOUT_MS = 20000;
@@ -265,8 +265,28 @@ function mapTag(raw) {
   };
 }
 
-function mapEvent(raw) {
+function mapEventMarketSummary(raw) {
   if (!raw || typeof raw !== "object") return raw;
+  return {
+    id: raw.id ?? null,
+    slug: raw.slug ?? null,
+    question: raw.question ?? null,
+    conditionId: raw.conditionId ?? null,
+    closed: raw.closed ?? null,
+    volume: raw.volume ?? null,
+    volume24hr: raw.volume24hr ?? null,
+    outcomes: mapOutcomes(raw),
+  };
+}
+
+function mapEvent(raw, { marketDetail = "full", marketsLimit = 20, marketsOffset = 0 } = {}) {
+  if (!raw || typeof raw !== "object") return raw;
+  const allMarkets = Array.isArray(raw.markets) ? raw.markets : [];
+  const visible = marketDetail === "none"
+    ? []
+    : allMarkets.slice(marketsOffset, marketsOffset + marketsLimit);
+  const mapper = marketDetail === "full" ? mapMarket : mapEventMarketSummary;
+  const markets = visible.map(mapper);
   return {
     id: raw.id ?? null,
     slug: raw.slug ?? null,
@@ -290,7 +310,10 @@ function mapEvent(raw) {
     commentCount: raw.commentCount ?? null,
     negRisk: raw.negRisk ?? null,
     tags: Array.isArray(raw.tags) ? raw.tags.map(mapTagRef) : [],
-    markets: Array.isArray(raw.markets) ? raw.markets.map(mapMarket) : [],
+    markets,
+    marketsTotal: allMarkets.length,
+    marketsReturned: markets.length,
+    marketsTruncated: marketsOffset + markets.length < allMarkets.length,
   };
 }
 
@@ -342,6 +365,38 @@ function mapOpenInterest(raw) {
     conditionId: raw.condition_id === "GLOBAL" ? null : (raw.condition_id ?? null),
     scope: raw.condition_id === "GLOBAL" ? "global" : "market",
     valueUsdc: raw.value ?? null,
+  };
+}
+
+function mapResolution(raw) {
+  if (!raw || typeof raw !== "object") return raw;
+  const payouts = Array.isArray(raw.payouts) ? raw.payouts : null;
+  // Only a resolved binary market with an unambiguous 1/0 payout has a winner.
+  // Proposed prices, disputes, and 0.5/0.5 voids must not be read as outcomes.
+  let winningOutcomeIndex = null;
+  if (raw.status === "resolved" && payouts?.length === 2) {
+    const values = payouts.map(Number);
+    if (values[0] === 1 && values[1] === 0) winningOutcomeIndex = 0;
+    if (values[0] === 0 && values[1] === 1) winningOutcomeIndex = 1;
+  }
+  return {
+    conditionId: raw.condition_id ?? null,
+    questionId: raw.question_id ?? null,
+    marketType: raw.market_type ?? null,
+    status: raw.status ?? null,
+    payouts,
+    winningOutcomeIndex,
+    price: raw.price ?? null,
+    proposedPrice: raw.proposed_price ?? null,
+    reproposedPrice: raw.reproposed_price ?? null,
+    resolvedAt: raw.resolved_at ?? null,
+    expectedSettlementTime: raw.expected_settlement_time ?? null,
+    wasDisputed: raw.was_disputed ?? null,
+    extendedReview: raw.extended_review ?? null,
+    wasArbitrated: raw.was_arbitrated ?? null,
+    resolutionSource: raw.resolution_source ?? null,
+    transactionHash: raw.transaction_hash || null,
+    lastUpdatedAt: raw.last_update_timestamp ?? null,
   };
 }
 
@@ -405,6 +460,37 @@ function requireTokenId(args, toolName) {
   const tokenId = args?.token_id ?? args?.tokenId ?? args?.asset_id ?? args?.assetId;
   if (!tokenId) throw new Error(`${toolName} requires token_id (CLOB asset / outcome ID)`);
   return String(tokenId);
+}
+
+function integerOption(value, fallback, name, { min = 0 } = {}) {
+  if (value === undefined || value === null || value === "") return fallback;
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < min) {
+    throw new Error(`${name} must be an integer >= ${min}`);
+  }
+  return number;
+}
+
+function eventMarketOptions(args, defaultDetail) {
+  const marketDetail = args?.market_detail ?? defaultDetail;
+  if (!["none", "summary", "full"].includes(marketDetail)) {
+    throw new Error("market_detail must be one of: none, summary, full");
+  }
+  return {
+    marketDetail,
+    marketsLimit: integerOption(args?.markets_limit, 20, "markets_limit", { min: 1 }),
+    marketsOffset: integerOption(args?.markets_offset, 0, "markets_offset"),
+  };
+}
+
+function finiteNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function round(value, digits = 8) {
+  const factor = 10 ** digits;
+  return Math.round((value + Number.EPSILON) * factor) / factor;
 }
 
 function pickParams(args, allowed) {
@@ -567,9 +653,11 @@ async function listEvents(args) {
   for (const key of EVENT_MULTI_VALUE_PARAMS) {
     if (params[key] != null) params[key] = toList(params[key]);
   }
+  const options = eventMarketOptions(args, "none");
   const url = urlWithQuery(GAMMA, "events/keyset", params);
   const body = await fetchJson(url);
-  const events = Array.isArray(body?.events) ? body.events.map(mapEvent) : [];
+  // Discovery calls default to no nested markets; get_event defaults to summary.
+  const events = Array.isArray(body?.events) ? body.events.map((event) => mapEvent(event, options)) : [];
   return {
     source: url.toString(),
     count: events.length,
@@ -583,9 +671,10 @@ async function getEvent(args) {
   if (args?.id) path = `events/${encodeURIComponent(String(args.id))}`;
   else if (args?.slug) path = `events/slug/${encodeURIComponent(String(args.slug))}`;
   else throw new Error("get_event requires id or slug");
+  const options = eventMarketOptions(args, "summary");
   const url = urlWithQuery(GAMMA, path, {});
   const body = await fetchJson(url);
-  return { source: url.toString(), event: mapEvent(body) };
+  return { source: url.toString(), event: mapEvent(body, options) };
 }
 
 // ─── v2: search & tags (Gamma) ───
@@ -600,9 +689,10 @@ async function searchMarkets(args) {
   for (const key of ["events_tag", "exclude_tag_id", "presets"]) {
     if (params[key] != null) params[key] = toList(params[key]);
   }
+  const options = eventMarketOptions(args, "none");
   const url = urlWithQuery(GAMMA, "public-search", params);
   const body = await fetchJson(url);
-  const events = Array.isArray(body?.events) ? body.events.map(mapEvent) : [];
+  const events = Array.isArray(body?.events) ? body.events.map((event) => mapEvent(event, options)) : [];
   const tags = Array.isArray(body?.tags)
     ? body.tags.map((tag) => ({ ...mapTagRef(tag), eventCount: tag?.event_count ?? null }))
     : [];
@@ -717,6 +807,121 @@ async function getBatchOrderBooks(args) {
   });
   const orderBooks = Array.isArray(body) ? body.map(mapOrderBook) : [];
   return { source: `POST ${url.toString()}`, count: orderBooks.length, orderBooks };
+}
+
+// ─── v3: resolution, order-book summary, event taker volume ───
+
+async function getResolutions(args) {
+  const conditions = toList(args?.condition ?? args?.condition_id ?? args?.conditionId);
+  const eventIds = toList(args?.event_id ?? args?.eventId);
+  const questionId = args?.question_id ?? args?.questionId;
+  const selectors = [conditions.length > 0, eventIds.length > 0, Boolean(questionId)].filter(Boolean).length;
+  if (selectors !== 1) {
+    throw new Error("get_resolutions requires exactly one selector: condition, event_id, or question_id");
+  }
+  if (conditions.length > 20 || eventIds.length > 20) {
+    throw new Error("get_resolutions: at most 20 condition or event ids");
+  }
+  const url = urlWithQuery(DATA, "resolutions", {
+    condition: conditions.length ? conditions.join(",") : undefined,
+    event_id: eventIds.length ? eventIds.join(",") : undefined,
+    question_id: questionId || undefined,
+  });
+  const body = await fetchJson(url);
+  const resolutions = Array.isArray(body?.data) ? body.data.map(mapResolution) : [];
+  return { source: url.toString(), count: resolutions.length, resolutions };
+}
+
+function summarizeBookSide(levels, predicate) {
+  let shares = 0;
+  let usdc = 0;
+  let count = 0;
+  for (const level of levels) {
+    const price = finiteNumber(level?.price);
+    const size = finiteNumber(level?.size);
+    if (price == null || size == null || !predicate(price)) continue;
+    shares += size;
+    usdc += price * size;
+    count += 1;
+  }
+  return { shares: round(shares), usdc: round(usdc), levels: count };
+}
+
+async function getOrderBookSummary(args) {
+  const { source, orderBook } = await getOrderBook(args);
+  const percentages = (args?.depth_percent == null ? [1, 5] : toList(args.depth_percent)).map(Number);
+  if (percentages.length === 0 || percentages.some((p) => !Number.isFinite(p) || p <= 0 || p > 100)) {
+    throw new Error("get_order_book_summary: depth_percent values must be numbers > 0 and <= 100");
+  }
+
+  const bids = (orderBook.bids ?? [])
+    .map((level) => ({ ...level, numericPrice: finiteNumber(level?.price) }))
+    .filter((level) => level.numericPrice != null);
+  const asks = (orderBook.asks ?? [])
+    .map((level) => ({ ...level, numericPrice: finiteNumber(level?.price) }))
+    .filter((level) => level.numericPrice != null);
+  // Compute best levels by price; the API's array order is not a contract here.
+  const bestBidLevel = bids.reduce((best, level) => !best || level.numericPrice > best.numericPrice ? level : best, null);
+  const bestAskLevel = asks.reduce((best, level) => !best || level.numericPrice < best.numericPrice ? level : best, null);
+  const bestBid = bestBidLevel?.numericPrice ?? null;
+  const bestAsk = bestAskLevel?.numericPrice ?? null;
+  const midpoint = bestBid != null && bestAsk != null ? (bestBid + bestAsk) / 2 : null;
+  const spread = midpoint == null ? null : bestAsk - bestBid;
+
+  const depth = midpoint == null || midpoint <= 0 ? [] : percentages.map((percent) => {
+    const bid = summarizeBookSide(bids, (price) => price >= midpoint * (1 - percent / 100));
+    const ask = summarizeBookSide(asks, (price) => price <= midpoint * (1 + percent / 100));
+    const denominator = bid.usdc + ask.usdc;
+    return {
+      percent,
+      bidShares: bid.shares,
+      bidUsdc: bid.usdc,
+      bidLevels: bid.levels,
+      askShares: ask.shares,
+      askUsdc: ask.usdc,
+      askLevels: ask.levels,
+      imbalance: denominator > 0 ? round((bid.usdc - ask.usdc) / denominator, 6) : null,
+    };
+  });
+
+  return {
+    source,
+    assetId: orderBook.assetId,
+    timestamp: orderBook.timestamp,
+    // These are plugin-computed metrics, not fields returned by Polymarket.
+    derived: true,
+    bestBid,
+    bestAsk,
+    midpoint: midpoint == null ? null : round(midpoint),
+    spread: spread == null ? null : round(spread),
+    spreadPercent: midpoint ? round((spread / midpoint) * 100, 6) : null,
+    depth,
+    tickSize: orderBook.tickSize,
+    minOrderSize: orderBook.minOrderSize,
+    lastTradePrice: orderBook.lastTradePrice,
+  };
+}
+
+async function getLiveVolume(args) {
+  const eventIds = toList(args?.event_id ?? args?.eventId);
+  if (eventIds.length === 0) throw new Error("get_live_volume requires event_id (one or more Gamma event IDs)");
+  const url = urlWithQuery(DATA, "live-volume", { event_id: eventIds.join(",") });
+  const body = await fetchJson(url);
+  const rows = Array.isArray(body?.data?.conditions) ? body.data.conditions : [];
+  const markets = rows.map((row) => ({
+    conditionId: row.condition_id || null,
+    takerVolumeShares: row.taker_volume ?? null,
+  }));
+  const limit = integerOption(args?.limit, 20, "limit", { min: 1 });
+  return {
+    source: url.toString(),
+    unit: "shares",
+    metric: "cumulative taker volume",
+    takerVolumeTotalShares: body?.data?.taker_volume_total ?? null,
+    markets: markets.slice(0, limit),
+    marketsTotal: markets.length,
+    marketsTruncated: markets.length > limit,
+  };
 }
 
 const TOOLS = [
@@ -854,10 +1059,13 @@ const TOOLS = [
   {
     name: "list_events",
     description:
-      "List Polymarket events from the official Gamma API (GET https://gamma-api.polymarket.com/events/keyset). An event groups related markets, e.g. one election with a market per candidate. Each event includes its markets with outcomes and asset IDs. Paginate with nextCursor. Public, no auth. Default limit 10.",
+      "List Polymarket events from the official Gamma API (GET https://gamma-api.polymarket.com/events/keyset). An event groups related markets, e.g. one election with a market per candidate. By default events do NOT include nested markets (market_detail=none); use get_event for details, or set market_detail explicitly. Paginate with nextCursor. Public, no auth. Default limit 10.",
     inputSchema: {
       type: "object",
       properties: {
+        market_detail: { type: "string", enum: ["none", "summary", "full"], description: "Nested market detail per event. Default none for discovery." },
+        markets_limit: { type: "integer", minimum: 1, description: "Max markets per event for summary/full. Default 20." },
+        markets_offset: { type: "integer", minimum: 0, description: "Market offset within each event. Default 0." },
         limit: { type: "integer", minimum: 1, description: "Page size." },
         cursor: { type: "string", description: "nextCursor from a prior page (sent as after_cursor)." },
         closed: { description: "false (default on API) for open events, true for closed, or \"any\"." },
@@ -885,24 +1093,30 @@ const TOOLS = [
   {
     name: "get_event",
     description:
-      "Fetch one event from the official Gamma API: GET /events/{id} or GET /events/slug/{slug}. Returns the event with all its markets (outcomes, prices, asset IDs), tags, volume, liquidity, and open interest. Public, no auth. Provide id or slug.",
+      "Fetch one event from the official Gamma API: GET /events/{id} or GET /events/slug/{slug}. By default returns up to 20 summary markets (question, conditionId, outcomes with asset IDs) without long descriptions. Use market_detail=full for complete markets, or none for event metadata only. markets_offset paginates large events. Public, no auth. Provide id or slug.",
     inputSchema: {
       type: "object",
       properties: {
         id: { description: "Gamma event id." },
         slug: { description: "Event slug, as in polymarket.com/event/{slug}." },
+        market_detail: { type: "string", enum: ["none", "summary", "full"], description: "Default summary: compact markets without descriptions." },
+        markets_limit: { type: "integer", minimum: 1, description: "Max nested markets for summary/full. Default 20." },
+        markets_offset: { type: "integer", minimum: 0, description: "Nested market offset. Default 0." },
       },
     },
   },
   {
     name: "search_markets",
     description:
-      "Keyword search over Polymarket events (with their markets) and tags via the official Gamma API (GET https://gamma-api.polymarket.com/public-search). Use this to discover markets by topic when no slug or id is known. Page numbers start at 1. Public, no auth.",
+      "Keyword search over Polymarket events and tags via the official Gamma API (GET https://gamma-api.polymarket.com/public-search). Use this to discover markets by topic when no slug or id is known. Events default to market_detail=none; call get_event on a result for its markets. Page numbers start at 1. Public, no auth.",
     inputSchema: {
       type: "object",
       required: ["q"],
       properties: {
         q: { type: "string", description: "Required. Search text." },
+        market_detail: { type: "string", enum: ["none", "summary", "full"], description: "Nested market detail per event. Default none." },
+        markets_limit: { type: "integer", minimum: 1, description: "Max markets per event for summary/full. Default 20." },
+        markets_offset: { type: "integer", minimum: 0, description: "Market offset within each event. Default 0." },
         limit_per_type: { type: "integer", minimum: 1, description: "Results per type (events, tags). Default 10." },
         page: { type: "integer", minimum: 1, description: "1-based page number. Default 1." },
         sort: { type: "string", description: "Official sort field." },
@@ -991,6 +1205,47 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: "get_resolutions",
+    description:
+      "Fetch market resolution lifecycle and final outcomes from the official Data API v2 (GET https://data-api.polymarket.com/v2/resolutions). Use exactly one selector: condition, event_id, or question_id. winningOutcomeIndex is set only for a resolved binary market with an unambiguous 1/0 payout; null means no safe winner to report. Never announce a winner from proposed prices or while disputed/review is ongoing. Public, no auth.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        condition: { description: "Market conditionId or list of at most 20. Aliases: condition_id, conditionId." },
+        event_id: { description: "Gamma event id or list of at most 20. Alias: eventId." },
+        question_id: { type: "string", description: "Oracle question id. Alias: questionId." },
+      },
+    },
+  },
+  {
+    name: "get_order_book_summary",
+    description:
+      "Compute liquidity metrics from the official CLOB order book for one outcome token: best bid/ask, midpoint, spread, and bid/ask depth and imbalance within percentage bands around midpoint. These are plugin-computed metrics, not official fields, and are not trade recommendations. Useful for assessing execution cost without returning every book level. Public, no auth.",
+    inputSchema: {
+      type: "object",
+      required: ["token_id"],
+      properties: {
+        token_id: { type: "string", description: "Required. Outcome asset ID (Market.outcomes[].assetId)." },
+        depth_percent: {
+          description: "Percentage bands around midpoint, e.g. [1,5] or \"1,5\". Values >0 and <=100. Default [1,5].",
+        },
+      },
+    },
+  },
+  {
+    name: "get_live_volume",
+    description:
+      "Fetch cumulative taker volume by market for one or more events from the official Data API v2 (GET https://data-api.polymarket.com/v2/live-volume). Values are in shares, ordered by taker volume descending. This is cumulative taker volume, not necessarily 24h activity or a real-time rate. Public, no auth. Default returns 20 markets with truncation metadata.",
+    inputSchema: {
+      type: "object",
+      required: ["event_id"],
+      properties: {
+        event_id: { description: "Required. Gamma event id or list. Alias: eventId." },
+        limit: { type: "integer", minimum: 1, description: "Max market rows returned locally. Default 20." },
+      },
+    },
+  },
 ];
 
 const TOOL_HANDLERS = {
@@ -1008,6 +1263,9 @@ const TOOL_HANDLERS = {
   get_open_interest: getOpenInterest,
   get_batch_prices: getBatchPrices,
   get_batch_order_books: getBatchOrderBooks,
+  get_resolutions: getResolutions,
+  get_order_book_summary: getOrderBookSummary,
+  get_live_volume: getLiveVolume,
 };
 
 function ok(id, result) {

@@ -56,7 +56,7 @@ const COND_B = "0xe546672750517f62c45a5a00067481981e62b9c20fa8220203232c9dc8fd20
 test("tools/list exposes every handler, and every handler is listed", () => {
   const listed = TOOLS.map((tool) => tool.name).sort();
   assert.deepEqual(listed, Object.keys(TOOL_HANDLERS).sort());
-  assert.equal(listed.length, 14);
+  assert.equal(listed.length, 17);
 });
 
 test("tools/call wraps handler errors as isError results instead of throwing", async () => {
@@ -182,7 +182,7 @@ test("list_events: uses /events/keyset, repeats multi-value keys, maps cursor al
 
 test("mapEvent keeps key fields, drops display noise, and maps nested markets", async () => {
   respondWith({ events: [RAW_EVENT] });
-  const { events, nextCursor } = await call("list_events", {});
+  const { events, nextCursor } = await call("list_events", { market_detail: "full" });
   const [event] = events;
 
   assert.equal(nextCursor, null);
@@ -417,4 +417,209 @@ test("existing GET tools send no body or content-type", async () => {
   assert.equal(method, "GET");
   assert.equal(body, undefined);
   assert.equal(headers["Content-Type"], undefined);
+});
+
+// ─── v3: bounded event responses ───
+
+function makeMarket(id, description = "A long market description. ".repeat(30)) {
+  return {
+    id: String(id),
+    slug: `market-${id}`,
+    question: `Question ${id}?`,
+    conditionId: COND,
+    closed: false,
+    volume: "1000",
+    volume24hr: 20,
+    description,
+    outcomes: '["Yes","No"]',
+    outcomePrices: '["0.4","0.6"]',
+    clobTokenIds: `["${TOKEN}","${TOKEN_B}"]`,
+    version: "v1",
+  };
+}
+
+test("list_events defaults to no markets but retains total and truncation metadata", async () => {
+  respondWith({ events: [{ ...RAW_EVENT, markets: [makeMarket(1), makeMarket(2)] }] });
+  const { events } = await call("list_events", {});
+  const event = events[0];
+  assert.deepEqual(event.markets, []);
+  assert.equal(event.marketsTotal, 2);
+  assert.equal(event.marketsReturned, 0);
+  assert.equal(event.marketsTruncated, true);
+});
+
+test("get_event defaults to 20 summary markets and supports offset pagination", async () => {
+  const raw = { ...RAW_EVENT, markets: Array.from({ length: 25 }, (_, i) => makeMarket(i + 1)) };
+  respondWith(raw);
+  const first = await call("get_event", { id: "1" });
+  assert.equal(first.event.markets.length, 20);
+  assert.equal(first.event.marketsTotal, 25);
+  assert.equal(first.event.marketsTruncated, true);
+  assert.equal(first.event.markets[0].id, "1");
+  assert.equal(first.event.markets[0].outcomes[0].assetId, TOKEN);
+  assert.equal("description" in first.event.markets[0], false);
+
+  respondWith(raw);
+  const second = await call("get_event", { id: "1", markets_offset: 20 });
+  assert.equal(second.event.markets.length, 5);
+  assert.equal(second.event.markets[0].id, "21");
+  assert.equal(second.event.marketsTruncated, false);
+});
+
+test("market_detail=full preserves descriptions; invalid options are rejected", async () => {
+  respondWith({ ...RAW_EVENT, markets: [makeMarket(1)] });
+  const { event } = await call("get_event", { id: "1", market_detail: "full" });
+  assert.match(event.markets[0].description, /long market description/);
+
+  await assert.rejects(call("get_event", { id: "1", market_detail: "everything" }), /market_detail/);
+  await assert.rejects(call("get_event", { id: "1", markets_limit: 0 }), /markets_limit/);
+  await assert.rejects(call("get_event", { id: "1", markets_offset: -1 }), /markets_offset/);
+});
+
+test("600-market event stays below 50KB in both discovery and default detail modes", async () => {
+  const raw = { ...RAW_EVENT, markets: Array.from({ length: 600 }, (_, i) => makeMarket(i + 1)) };
+  respondWith({ events: [raw] });
+  const listed = await call("list_events", {});
+  assert.ok(JSON.stringify(listed).length < 50_000);
+
+  respondWith(raw);
+  const detail = await call("get_event", { id: "1" });
+  assert.ok(JSON.stringify(detail).length < 50_000);
+  assert.equal(detail.event.marketsTotal, 600);
+  assert.equal(detail.event.marketsReturned, 20);
+});
+
+// ─── v3: resolutions ───
+
+test("get_resolutions maps lifecycle fields and derives a winner only when resolved", async () => {
+  respondWith({
+    data: [{
+      condition_id: COND,
+      question_id: "0xabc",
+      market_type: "BINARY",
+      status: "resolved",
+      payouts: ["0", "1"],
+      price: "1",
+      resolved_at: "2026-11-30T00:00:00Z",
+      was_disputed: false,
+      extended_review: false,
+      was_arbitrated: false,
+      transaction_hash: "",
+      last_update_timestamp: "2026-11-30T00:00:00Z",
+    }],
+  });
+  const result = await call("get_resolutions", { condition: COND });
+  const { url } = lastCall();
+  assert.equal(url.origin + url.pathname, "https://data-api.polymarket.com/v2/resolutions");
+  assert.equal(url.searchParams.get("condition"), COND);
+  const row = result.resolutions[0];
+  assert.equal(row.winningOutcomeIndex, 1);
+  assert.equal(row.status, "resolved");
+  assert.equal(row.transactionHash, null);
+  assert.equal(row.marketType, "BINARY");
+});
+
+test("get_resolutions never infers winners from proposed, disputed, or void payouts", async () => {
+  for (const [status, payouts] of [["proposed", ["1", "0"]], ["disputed", ["1", "0"]], ["resolved", ["0.5", "0.5"]]]) {
+    respondWith({ data: [{ condition_id: COND, status, payouts }] });
+    const { resolutions } = await call("get_resolutions", { event_id: "123" });
+    assert.equal(resolutions[0].winningOutcomeIndex, null, `${status} ${payouts}`);
+  }
+});
+
+test("get_resolutions enforces exactly one selector and handles no records", async () => {
+  await assert.rejects(call("get_resolutions", {}), /exactly one selector/);
+  await assert.rejects(call("get_resolutions", { condition: COND, event_id: "1" }), /exactly one selector/);
+  respondWith({ data: [] });
+  const result = await call("get_resolutions", { question_id: "0xabc" });
+  assert.equal(lastCall().url.searchParams.get("question_id"), "0xabc");
+  assert.deepEqual(result.resolutions, []);
+});
+
+// ─── v3: order-book summary ───
+
+const SUMMARY_BOOK = {
+  market: COND,
+  asset_id: TOKEN,
+  timestamp: "123",
+  tick_size: "0.001",
+  min_order_size: "5",
+  // Deliberately unordered: best prices must be computed, not positional.
+  bids: [{ price: "0.47", size: "100" }, { price: "0.49", size: "200" }, { price: "0.40", size: "50" }],
+  asks: [{ price: "0.60", size: "70" }, { price: "0.51", size: "100" }, { price: "0.53", size: "200" }],
+};
+
+test("get_order_book_summary computes best prices, spread, depth, and imbalance", async () => {
+  respondWith(SUMMARY_BOOK);
+  const result = await call("get_order_book_summary", { token_id: TOKEN, depth_percent: [5] });
+  assert.equal(lastCall().url.origin + lastCall().url.pathname, "https://clob.polymarket.com/book");
+  assert.equal(result.bestBid, 0.49);
+  assert.equal(result.bestAsk, 0.51);
+  assert.equal(result.midpoint, 0.5);
+  assert.equal(result.spread, 0.02);
+  assert.equal(result.spreadPercent, 4);
+  assert.equal(result.derived, true);
+  // 5% around midpoint 0.5 means bids >= 0.475 and asks <= 0.525.
+  // The 0.47 bid and the 0.53/0.60 asks are therefore outside the band.
+  assert.deepEqual(result.depth, [{
+    percent: 5,
+    bidShares: 200,
+    bidUsdc: 98,
+    bidLevels: 1,
+    askShares: 100,
+    askUsdc: 51,
+    askLevels: 1,
+    imbalance: 0.315436,
+  }]);
+});
+
+test("get_order_book_summary handles empty and one-sided books", async () => {
+  respondWith({ asset_id: TOKEN, bids: [], asks: [] });
+  const empty = await call("get_order_book_summary", { token_id: TOKEN });
+  assert.equal(empty.midpoint, null);
+  assert.equal(empty.spread, null);
+  assert.deepEqual(empty.depth, []);
+
+  respondWith({ asset_id: TOKEN, bids: [{ price: "0.4", size: "10" }], asks: [] });
+  const oneSided = await call("get_order_book_summary", { token_id: TOKEN });
+  assert.equal(oneSided.bestBid, 0.4);
+  assert.equal(oneSided.bestAsk, null);
+  assert.deepEqual(oneSided.depth, []);
+
+  await assert.rejects(
+    call("get_order_book_summary", { token_id: TOKEN, depth_percent: "0,101" }),
+    /depth_percent/,
+  );
+});
+
+// ─── v3: live volume ───
+
+test("get_live_volume maps shares, preserves ordering, and truncates locally", async () => {
+  respondWith({
+    data: {
+      taker_volume_total: "600",
+      conditions: [
+        { condition_id: COND, taker_volume: "500" },
+        { condition_id: COND_B, taker_volume: "100" },
+        { condition_id: "", taker_volume: "0" },
+      ],
+    },
+  });
+  const result = await call("get_live_volume", { event_id: "16085,16086", limit: 2 });
+  const { url } = lastCall();
+  assert.equal(url.origin + url.pathname, "https://data-api.polymarket.com/v2/live-volume");
+  assert.equal(url.searchParams.get("event_id"), "16085,16086");
+  assert.equal(result.unit, "shares");
+  assert.equal(result.metric, "cumulative taker volume");
+  assert.equal(result.takerVolumeTotalShares, "600");
+  assert.equal(result.marketsTotal, 3);
+  assert.equal(result.marketsTruncated, true);
+  assert.deepEqual(result.markets, [
+    { conditionId: COND, takerVolumeShares: "500" },
+    { conditionId: COND_B, takerVolumeShares: "100" },
+  ]);
+});
+
+test("get_live_volume requires an event id", async () => {
+  await assert.rejects(call("get_live_volume", {}), /requires event_id/);
 });
