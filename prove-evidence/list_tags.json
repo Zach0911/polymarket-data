@@ -1,0 +1,27 @@
+{
+  "source": "https://gamma-api.polymarket.com/tags?limit=3",
+  "count": 3,
+  "tags": [
+    {
+      "id": "101867",
+      "label": "product marekt fit",
+      "slug": "product-marekt-fit",
+      "activeEventsCount": null,
+      "isCarousel": null
+    },
+    {
+      "id": "1512",
+      "label": "caitlin clark",
+      "slug": "caitlin-clark",
+      "activeEventsCount": null,
+      "isCarousel": null
+    },
+    {
+      "id": "100601",
+      "label": "virgins",
+      "slug": "virgins",
+      "activeEventsCount": null,
+      "isCarousel": null
+    }
+  ]
+}

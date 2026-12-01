@@ -103,9 +103,7 @@ The included `mcp.json` intentionally uses `${CURSOR_PLUGIN_ROOT}` for both the 
 
 ## Verification snapshot
 
-The files in `prove-evidence/` preserve the local prove run from **2026-11-29 09:57 (Asia/Shanghai)**, started at `2026-11-29T01:57:18.804Z`. MCP initialization, tool discovery, and live calls to the five v0.1.0 tools passed. This is historical evidence, not a new verification performed during this backup.
-
-**The nine v0.2.0 tools have not yet been verified against live endpoints.** They pass offline tests only. Run `node scripts/prove-local.mjs` from a network that can reach Polymarket to verify them; it now calls all fourteen tools and writes one evidence file per tool.
+The files in `prove-evidence/` preserve the local prove run from **2026-12-01 08:23 (Asia/Shanghai)**, started at `2026-12-01T00:23:13.148Z`. MCP initialization, tool discovery, and live calls for all **fourteen** v0.2.0 tools passed (the original five plus the nine new ones).
 
 `scripts/prove-local.mjs` repeats the live MCP calls and overwrites the evidence files. `scripts/validate-schema.py` validates the two manifests against schemas in `/tmp/agent-plugin-schemas` and requires the Python `jsonschema` package.
 

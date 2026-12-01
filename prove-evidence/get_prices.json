@@ -8,11 +8,11 @@
   },
   "priceQuote": {
     "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401",
-    "buyPrice": "0.016",
-    "sellPrice": "0.018",
-    "midpoint": "0.017",
-    "spread": "0.002",
-    "lastTradePrice": "0.026",
+    "buyPrice": "0.012",
+    "sellPrice": "0.013",
+    "midpoint": "0.0125",
+    "spread": "0.001",
+    "lastTradePrice": "0.013",
     "lastTradeSide": "BUY"
   }
 }

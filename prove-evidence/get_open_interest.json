@@ -1,0 +1,10 @@
+{
+  "source": "https://data-api.polymarket.com/v2/oi?condition=0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+  "openInterest": [
+    {
+      "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+      "scope": "market",
+      "valueUsdc": 4600753.738694
+    }
+  ]
+}

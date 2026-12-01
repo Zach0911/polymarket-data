@@ -103,9 +103,7 @@ CLOB 的 L1/L2 凭证只用于私有请求（下单与账户数据）。本插�
 
 ## 验证记录快照
 
-`prove-evidence/` 保留的是 **2026-11-29 09:57（Asia/Shanghai）** 那次本地 prove 的结果，起始时间 `2026-11-29T01:57:18.804Z`。MCP 初始化、工具发现，以及 v0.1.0 的 5 个工具实盘调用全部通过。这是历史证据，不是本次备份过程中重新做的验证。
-
-**v0.2.0 新增的 9 个工具尚未经过实盘验证**，目前只通过了离线测试。请在能访问 Polymarket 的网络下运行 `node scripts/prove-local.mjs` 完成验证；该脚本现在会调用全部 14 个工具，并为每个工具写一份证据文件。
+`prove-evidence/` 当前保留的是 **2026-12-01 08:23（Asia/Shanghai）** 那次本地 prove 的结果，起始时间 `2026-12-01T00:23:13.148Z`。MCP 初始化、工具发现，以及 v0.2.0 全部 **14** 个工具的实盘调用均通过（含 v0.1.0 原有 5 个与新增 9 个）。
 
 `scripts/prove-local.mjs` 可重跑实盘 MCP 调用，并覆盖这些证据文件。`scripts/validate-schema.py` 使用 `/tmp/agent-plugin-schemas` 下的 schema 校验两份清单，依赖 Python `jsonschema` 包。
 

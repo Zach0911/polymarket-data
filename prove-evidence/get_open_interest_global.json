@@ -1,0 +1,10 @@
+{
+  "source": "https://data-api.polymarket.com/v2/oi",
+  "openInterest": [
+    {
+      "conditionId": null,
+      "scope": "global",
+      "valueUsdc": 311169129.203188
+    }
+  ]
+}

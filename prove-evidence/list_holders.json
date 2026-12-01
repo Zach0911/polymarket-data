@@ -1,0 +1,124 @@
+{
+  "source": "https://data-api.polymarket.com/v2/holders?condition=0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7&limit=3",
+  "amountUnit": "shares",
+  "outcomes": [
+    {
+      "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401",
+      "holders": [
+        {
+          "wallet": "0x2c649b504168c5414277f23135fb9ce36df72099",
+          "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401",
+          "outcomeIndex": 0,
+          "amount": 685996.503776,
+          "name": "rollsrolls",
+          "pseudonym": "Common-Airbus",
+          "displayUsernamePublic": true,
+          "verified": false,
+          "avgPrice": null,
+          "entryCostUsdc": null,
+          "currentPrice": null,
+          "currentValue": null,
+          "realizedPnl": null,
+          "unrealizedPnl": null,
+          "totalPnl": null
+        },
+        {
+          "wallet": "0x6806d2ab8efb9c41baa28c72e44fdfc4b3293a05",
+          "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401",
+          "outcomeIndex": 0,
+          "amount": 650970.856092,
+          "name": "Aurelian9",
+          "pseudonym": "Icky-Puma",
+          "displayUsernamePublic": true,
+          "verified": false,
+          "avgPrice": null,
+          "entryCostUsdc": null,
+          "currentPrice": null,
+          "currentValue": null,
+          "realizedPnl": null,
+          "unrealizedPnl": null,
+          "totalPnl": null
+        },
+        {
+          "wallet": "0x4fc18862c662dd391beed8e4df257bdac04284a7",
+          "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401",
+          "outcomeIndex": 0,
+          "amount": 584903.33326,
+          "name": "0x4fc18862c662dd391BeEd8E4Df257bDaC04284a7-1770212261553",
+          "pseudonym": "Unwilling-Emission",
+          "displayUsernamePublic": true,
+          "verified": false,
+          "avgPrice": null,
+          "entryCostUsdc": null,
+          "currentPrice": null,
+          "currentValue": null,
+          "realizedPnl": null,
+          "unrealizedPnl": null,
+          "totalPnl": null
+        }
+      ]
+    },
+    {
+      "assetId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
+      "holders": [
+        {
+          "wallet": "0xed107a85a4585a381e48c7f7ca4144909e7dd2e5",
+          "assetId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
+          "outcomeIndex": 1,
+          "amount": 401271.744905,
+          "name": "elmcap2",
+          "pseudonym": "Flashy-Label",
+          "displayUsernamePublic": true,
+          "verified": false,
+          "avgPrice": null,
+          "entryCostUsdc": null,
+          "currentPrice": null,
+          "currentValue": null,
+          "realizedPnl": null,
+          "unrealizedPnl": null,
+          "totalPnl": null
+        },
+        {
+          "wallet": "0xfaf98181c44636998a194aa7660bcae1b977f4c4",
+          "assetId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
+          "outcomeIndex": 1,
+          "amount": 333978.896038,
+          "name": "onekey02",
+          "pseudonym": "Impassioned-Prohibition",
+          "displayUsernamePublic": true,
+          "verified": false,
+          "avgPrice": null,
+          "entryCostUsdc": null,
+          "currentPrice": null,
+          "currentValue": null,
+          "realizedPnl": null,
+          "unrealizedPnl": null,
+          "totalPnl": null
+        },
+        {
+          "wallet": "0x8b4bca1d794779e66e023d44391b2a86c5ab541b",
+          "assetId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
+          "outcomeIndex": 1,
+          "amount": 200000.007625,
+          "name": "0x8B4bcA1D794779E66e023D44391B2A86C5ab541B-1769764313952",
+          "pseudonym": "Serene-Decision",
+          "displayUsernamePublic": true,
+          "verified": false,
+          "avgPrice": null,
+          "entryCostUsdc": null,
+          "currentPrice": null,
+          "currentValue": null,
+          "realizedPnl": null,
+          "unrealizedPnl": null,
+          "totalPnl": null
+        }
+      ]
+    }
+  ],
+  "pagination": {
+    "limit": 3,
+    "offset": 0,
+    "has_more": true,
+    "next_cursor": "eyJkYXRhIjp7InR5cGUiOiJob2xkZXJzIiwicGFyYW1zIjp7ImwiOjMsIm8iOjN9fSwic2lnIjoiZWQ4YmI1Nzc0Njc2OWU3MWFmMTY0YWI1ZWNmYWQyYTcifQ"
+  }
+}

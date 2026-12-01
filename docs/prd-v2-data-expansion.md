@@ -82,5 +82,5 @@ v2 范围：P0（#1–#3）+ P1（#4–#7），共 7 项，落地为 9 个新工
 - [x] 核对 P0/P1 端点定义
 - [x] 实现 9 个工具（`server.mjs`，版本 0.2.0）
 - [x] 离线测试通过（`node --test tests/*.test.mjs`，24/24）
-- [ ] 实盘 prove 通过（**阻塞于网络**：中国大陆需代理，Node `fetch` 不走系统代理，需 TUN 模式）
+- [x] 实盘 prove 通过（`node scripts/prove-local.mjs`，14 工具 + MCP 初始化/列表共 17 步全过；证据见 `prove-evidence/`，2026-12-01）
 - [x] 文档同步（SKILL.md、README 中英文、plugin.json）

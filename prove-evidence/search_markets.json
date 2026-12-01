@@ -1,0 +1,505 @@
+{
+  "source": "https://gamma-api.polymarket.com/public-search?q=Fed+Decision+in&limit_per_type=2&page=1",
+  "events": [
+    {
+      "id": "770450",
+      "slug": "fed-decision-in-december-20260729232808632",
+      "title": "Fed Decision in December?",
+      "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+      "resolutionSource": "",
+      "category": null,
+      "active": true,
+      "closed": false,
+      "archived": false,
+      "featured": true,
+      "startDate": "2026-07-30T00:43:48.912145Z",
+      "endDate": "2026-12-10T04:59:00Z",
+      "closedTime": null,
+      "volume": 77186685.29776299,
+      "volume24hr": 6416793.525976,
+      "volume1wk": 23051806.284822002,
+      "volume1mo": 67340858.847413,
+      "liquidity": 5138588.49918,
+      "openInterest": 11291673.619482001,
+      "commentCount": 0,
+      "negRisk": true,
+      "tags": [
+        {
+          "id": "159",
+          "label": "Fed",
+          "slug": "fed"
+        },
+        {
+          "id": "100478",
+          "label": "fomc",
+          "slug": "fomc"
+        },
+        {
+          "id": "126",
+          "label": "Trump",
+          "slug": "trump"
+        },
+        {
+          "id": "100328",
+          "label": "Economy",
+          "slug": "economy"
+        },
+        {
+          "id": "100196",
+          "label": "Fed Rates",
+          "slug": "fed-rates"
+        },
+        {
+          "id": "104088",
+          "label": "Kevin Warsh",
+          "slug": "kevin-warsh"
+        },
+        {
+          "id": "103176",
+          "label": "Global Rates",
+          "slug": "Global-Rates"
+        },
+        {
+          "id": "101800",
+          "label": "Economic Policy",
+          "slug": "economic-policy"
+        },
+        {
+          "id": "102000",
+          "label": "Macro Indicators",
+          "slug": "macro-indicators"
+        },
+        {
+          "id": "101757",
+          "label": "Recurring",
+          "slug": "recurring"
+        }
+      ],
+      "markets": [
+        {
+          "id": "3215005",
+          "slug": "will-the-fed-decrease-interest-rates-by-50-bps-after-the-december-2026-meeting-20260729232808633",
+          "question": "Will the Fed decrease interest rates by 50+ bps after the December 2026 meeting?",
+          "conditionId": "0xb9aee520bf51ac5f00b5c43e54ef9245bc9fcdef866ce8a33025f9a441cc651d",
+          "version": "v1",
+          "active": true,
+          "closed": false,
+          "archived": false,
+          "acceptingOrders": true,
+          "enableOrderBook": true,
+          "endDate": "2026-12-09T23:59:00Z",
+          "startDate": "2026-07-30T00:53:15.730668Z",
+          "volume": "11265068.644749999",
+          "volume24hr": 819643.952334,
+          "liquidity": "237142.38896",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "umaResolutionStatus": null,
+          "outcomes": [
+            {
+              "label": "Yes",
+              "price": "0.0015",
+              "assetId": "17640596861394454242836532536014033416733783473450136742726948856144855149507"
+            },
+            {
+              "label": "No",
+              "price": "0.9985",
+              "assetId": "104236736263775307891497202874191911203963566711959725788584750440530976742193"
+            }
+          ],
+          "events": [],
+          "assetIdSource": "clobTokenIds"
+        },
+        {
+          "id": "3215006",
+          "slug": "will-the-fed-decrease-interest-rates-by-25-bps-after-the-december-2026-meeting-20260729232808634",
+          "question": "Will the Fed decrease interest rates by 25 bps after the December 2026 meeting?",
+          "conditionId": "0xf17ad24eb4ad57926495b114149c765b9b95bc286eadc91cbbfa901ceb10d0b8",
+          "version": "v1",
+          "active": true,
+          "closed": false,
+          "archived": false,
+          "acceptingOrders": true,
+          "enableOrderBook": true,
+          "endDate": "2026-12-09T23:59:00Z",
+          "startDate": "2026-07-30T00:58:46.257796Z",
+          "volume": "15538680.120563997",
+          "volume24hr": 702166.1760000001,
+          "liquidity": "1805694.55101",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "umaResolutionStatus": null,
+          "outcomes": [
+            {
+              "label": "Yes",
+              "price": "0.0015",
+              "assetId": "77367448845023382525249480243608609306658725883285195065573683809293972009019"
+            },
+            {
+              "label": "No",
+              "price": "0.9985",
+              "assetId": "23677896678650147625251750117853328843601853501710889530409633595389256242910"
+            }
+          ],
+          "events": [],
+          "assetIdSource": "clobTokenIds"
+        },
+        {
+          "id": "3215007",
+          "slug": "will-there-be-no-change-in-fed-interest-rates-after-the-december-2026-meeting-20260729232808635",
+          "question": "Will there be no change in Fed interest rates after the December 2026 meeting?",
+          "conditionId": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0",
+          "version": "v1",
+          "active": true,
+          "closed": false,
+          "archived": false,
+          "acceptingOrders": true,
+          "enableOrderBook": true,
+          "endDate": "2026-12-09T23:59:00Z",
+          "startDate": "2026-07-30T00:43:48.912145Z",
+          "volume": "19673448.437101997",
+          "volume24hr": 1143056.675682,
+          "liquidity": "1127846.07943",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "umaResolutionStatus": null,
+          "outcomes": [
+            {
+              "label": "Yes",
+              "price": "0.0245",
+              "assetId": "42865728742506860386768556888821101266630139112044622335353850919229585308601"
+            },
+            {
+              "label": "No",
+              "price": "0.9755",
+              "assetId": "8077351031134730167836761678618167504307708651130165095377248922919635337796"
+            }
+          ],
+          "events": [],
+          "assetIdSource": "clobTokenIds"
+        },
+        {
+          "id": "3215008",
+          "slug": "will-the-fed-increase-interest-rates-by-25-bps-after-the-december-2026-meeting-20260729232808636",
+          "question": "Will the Fed increase interest rates by 25 bps after the December 2026 meeting?",
+          "conditionId": "0x8a4196617dcb703e49d9bb36d3847bf6a75fd364dbd19f8d408ac944bf1a03d8",
+          "version": "v1",
+          "active": true,
+          "closed": false,
+          "archived": false,
+          "acceptingOrders": true,
+          "enableOrderBook": true,
+          "endDate": "2026-12-09T23:59:00Z",
+          "startDate": "2026-07-30T00:55:13.207782Z",
+          "volume": "16357844.601779997",
+          "volume24hr": 1915768.994962,
+          "liquidity": "1226087.65935",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "umaResolutionStatus": null,
+          "outcomes": [
+            {
+              "label": "Yes",
+              "price": "0.954",
+              "assetId": "111662129652828266889360374468657435151479595863413519836161861837506140152890"
+            },
+            {
+              "label": "No",
+              "price": "0.046",
+              "assetId": "94483965432909797688470702512207472940215538148754820061518518664128018848687"
+            }
+          ],
+          "events": [],
+          "assetIdSource": "clobTokenIds"
+        },
+        {
+          "id": "3215009",
+          "slug": "will-the-fed-increase-interest-rates-by-50-bps-after-the-december-2026-meeting-20260729232808637",
+          "question": "Will the Fed increase interest rates by 50+ bps after the December 2026 meeting?",
+          "conditionId": "0xa5f8a44504de30fa36fff2406b2b27b3d15476ed50448e4fc3ead4861d8a5e3e",
+          "version": "v1",
+          "active": true,
+          "closed": false,
+          "archived": false,
+          "acceptingOrders": true,
+          "enableOrderBook": true,
+          "endDate": "2026-12-09T23:59:00Z",
+          "startDate": "2026-07-30T01:01:52.935105Z",
+          "volume": "14351643.493567001",
+          "volume24hr": 1836157.7269980006,
+          "liquidity": "726825.8647",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "umaResolutionStatus": null,
+          "outcomes": [
+            {
+              "label": "Yes",
+              "price": "0.0215",
+              "assetId": "35090254409399344650860070211816464534198960801264823587796928404808383727584"
+            },
+            {
+              "label": "No",
+              "price": "0.9785",
+              "assetId": "17037715451587457598270390992151934195448806241696976473961259598235638233970"
+            }
+          ],
+          "events": [],
+          "assetIdSource": "clobTokenIds"
+        }
+      ]
+    },
+    {
+      "id": "770451",
+      "slug": "fed-decision-in-january-20260729233815502",
+      "title": "Fed Decision in January?",
+      "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's January 2027 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for January 26-27, 2027 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their January meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+      "resolutionSource": "",
+      "category": null,
+      "active": true,
+      "closed": false,
+      "archived": false,
+      "featured": false,
+      "startDate": "2026-07-30T00:48:09.895382Z",
+      "endDate": "2027-01-28T04:59:00Z",
+      "closedTime": null,
+      "volume": 5565890.235738999,
+      "volume24hr": 98751.26382,
+      "volume1wk": 836649.795427,
+      "volume1mo": 4497956.040283999,
+      "liquidity": 867028.94108,
+      "openInterest": 723536.187861,
+      "commentCount": 0,
+      "negRisk": true,
+      "tags": [
+        {
+          "id": "159",
+          "label": "Fed",
+          "slug": "fed"
+        },
+        {
+          "id": "100478",
+          "label": "fomc",
+          "slug": "fomc"
+        },
+        {
+          "id": "126",
+          "label": "Trump",
+          "slug": "trump"
+        },
+        {
+          "id": "100328",
+          "label": "Economy",
+          "slug": "economy"
+        },
+        {
+          "id": "100196",
+          "label": "Fed Rates",
+          "slug": "fed-rates"
+        },
+        {
+          "id": "104088",
+          "label": "Kevin Warsh",
+          "slug": "kevin-warsh"
+        },
+        {
+          "id": "103176",
+          "label": "Global Rates",
+          "slug": "Global-Rates"
+        },
+        {
+          "id": "101800",
+          "label": "Economic Policy",
+          "slug": "economic-policy"
+        },
+        {
+          "id": "102000",
+          "label": "Macro Indicators",
+          "slug": "macro-indicators"
+        },
+        {
+          "id": "101757",
+          "label": "Recurring",
+          "slug": "recurring"
+        }
+      ],
+      "markets": [
+        {
+          "id": "3215010",
+          "slug": "will-the-fed-decrease-interest-rates-by-50-bps-after-the-january-2027-meeting-20260729233815503",
+          "question": "Will the Fed decrease interest rates by 50+ bps after the January 2027 meeting?",
+          "conditionId": "0xfd0fb47daa40f79ed1bd8a0645d028c4583391b70860e4447f93b3b9fe797865",
+          "version": "v1",
+          "active": true,
+          "closed": false,
+          "archived": false,
+          "acceptingOrders": true,
+          "enableOrderBook": true,
+          "endDate": "2027-01-28T04:59:00Z",
+          "startDate": "2026-07-30T00:56:07.392315Z",
+          "volume": "1083339.5495439998",
+          "volume24hr": 1793.136365,
+          "liquidity": "145191.04843",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's January 2027 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for January 26-27, 2027 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their January meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "umaResolutionStatus": null,
+          "outcomes": [
+            {
+              "label": "Yes",
+              "price": "0.0125",
+              "assetId": "45053521911672808043600263178798111402897730682087979734684574823004307023433"
+            },
+            {
+              "label": "No",
+              "price": "0.9875",
+              "assetId": "54892629532396715672060844552184409083592827625930470370999146720346626910259"
+            }
+          ],
+          "events": [],
+          "assetIdSource": "clobTokenIds"
+        },
+        {
+          "id": "3215011",
+          "slug": "will-the-fed-decrease-interest-rates-by-25-bps-after-the-january-2027-meeting-20260729233815504",
+          "question": "Will the Fed decrease interest rates by 25 bps after the January 2027 meeting?",
+          "conditionId": "0x0bbe79a986a3f84ea82ebe714159fcfaa488f80df878599e2cd9297ea57ee60f",
+          "version": "v1",
+          "active": true,
+          "closed": false,
+          "archived": false,
+          "acceptingOrders": true,
+          "enableOrderBook": true,
+          "endDate": "2027-01-28T04:59:00Z",
+          "startDate": "2026-07-30T00:59:14.079503Z",
+          "volume": "1165306.1284559998",
+          "volume24hr": 10897.953872,
+          "liquidity": "129029.33577",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's January 2027 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for January 26-27, 2027 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their January meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "umaResolutionStatus": null,
+          "outcomes": [
+            {
+              "label": "Yes",
+              "price": "0.0165",
+              "assetId": "55531205670373260499988385930313327116586167390725681551489621136380793885916"
+            },
+            {
+              "label": "No",
+              "price": "0.9835",
+              "assetId": "109592678904810057002493483716660995296395997473352977641574408716547799045975"
+            }
+          ],
+          "events": [],
+          "assetIdSource": "clobTokenIds"
+        },
+        {
+          "id": "3215012",
+          "slug": "will-there-be-no-change-in-fed-interest-rates-after-the-january-2027-meeting-20260729233815505",
+          "question": "Will there be no change in Fed interest rates after the January 2027 meeting?",
+          "conditionId": "0xf6e7c89ec4b5d3c887ed9b70dfbcac9392e287367783ce475d32e8c16ed9f61c",
+          "version": "v1",
+          "active": true,
+          "closed": false,
+          "archived": false,
+          "acceptingOrders": true,
+          "enableOrderBook": true,
+          "endDate": "2027-01-28T04:59:00Z",
+          "startDate": "2026-07-30T00:51:46.069038Z",
+          "volume": "1101143.443082",
+          "volume24hr": 14660.994685000001,
+          "liquidity": "214559.7567",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's January 2027 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for January 26-27, 2027 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their January meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "umaResolutionStatus": null,
+          "outcomes": [
+            {
+              "label": "Yes",
+              "price": "0.425",
+              "assetId": "63563009510989471204377539732457086916124654411092982704760023438039220215330"
+            },
+            {
+              "label": "No",
+              "price": "0.575",
+              "assetId": "36342864926284644003283595741257595655709757799681943153551982143131732331338"
+            }
+          ],
+          "events": [],
+          "assetIdSource": "clobTokenIds"
+        },
+        {
+          "id": "3215013",
+          "slug": "will-the-fed-increase-interest-rates-by-25-bps-after-the-january-2027-meeting-20260729233815506",
+          "question": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
+          "conditionId": "0x50642b28be893e8752649e9ae6d687558fc5dcfeeecd10713cf59ef6ea0edce4",
+          "version": "v1",
+          "active": true,
+          "closed": false,
+          "archived": false,
+          "acceptingOrders": true,
+          "enableOrderBook": true,
+          "endDate": "2027-01-28T04:59:00Z",
+          "startDate": "2026-07-30T00:49:40.350956Z",
+          "volume": "1460649.2368990001",
+          "volume24hr": 67287.863342,
+          "liquidity": "245105.952",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's January 2027 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for January 26-27, 2027 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their January meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "umaResolutionStatus": null,
+          "outcomes": [
+            {
+              "label": "Yes",
+              "price": "0.535",
+              "assetId": "58421987972100586826330616250690474504359298033602990223828098109695719571344"
+            },
+            {
+              "label": "No",
+              "price": "0.465",
+              "assetId": "63396423986062034636625373404202970920080078602349826866595954726582462497358"
+            }
+          ],
+          "events": [],
+          "assetIdSource": "clobTokenIds"
+        },
+        {
+          "id": "3215014",
+          "slug": "will-the-fed-increase-interest-rates-by-50-bps-after-the-january-2027-meeting-20260729233815507",
+          "question": "Will the Fed increase interest rates by 50+ bps after the January 2027 meeting?",
+          "conditionId": "0x21cd6160d9de634104b719d50afa4a8ebfa3d0cd10609bf752c77b66f7bbd6a7",
+          "version": "v1",
+          "active": true,
+          "closed": false,
+          "archived": false,
+          "acceptingOrders": true,
+          "enableOrderBook": true,
+          "endDate": "2027-01-28T04:59:00Z",
+          "startDate": "2026-07-30T00:48:09.895382Z",
+          "volume": "755451.8777579999",
+          "volume24hr": 4111.3155560000005,
+          "liquidity": "133153.66998",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's January 2027 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for January 26-27, 2027 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their January meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "umaResolutionStatus": null,
+          "outcomes": [
+            {
+              "label": "Yes",
+              "price": "0.0155",
+              "assetId": "42452047366442275682382090045397807109079755041679563479952649068752467853296"
+            },
+            {
+              "label": "No",
+              "price": "0.9845",
+              "assetId": "98510419442387454895805766707264980500719881328500989992133076060209252362108"
+            }
+          ],
+          "events": [],
+          "assetIdSource": "clobTokenIds"
+        }
+      ]
+    }
+  ],
+  "tags": [],
+  "pagination": {
+    "page": 1,
+    "hasMore": true,
+    "totalResults": 24
+  }
+}
