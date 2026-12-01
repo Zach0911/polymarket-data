@@ -180,6 +180,9 @@ async function main() {
       "get_open_interest",
       "get_batch_prices",
       "get_batch_order_books",
+      "get_resolutions",
+      "get_order_book_summary",
+      "get_live_volume",
     ];
     const missing = expected.filter((n) => !toolNames.includes(n));
     record("mcp tools/list", missing.length === 0, { toolNames, missing });
@@ -345,6 +348,30 @@ async function main() {
               asks: book.asks?.length,
             })),
           };
+        case "get_resolutions":
+          return {
+            count: body?.count,
+            rows: body?.resolutions?.slice(0, 2).map((row) => ({
+              conditionId: row.conditionId,
+              status: row.status,
+              payouts: row.payouts,
+              winningOutcomeIndex: row.winningOutcomeIndex,
+            })),
+          };
+        case "get_order_book_summary":
+          return {
+            bestBid: body?.bestBid,
+            bestAsk: body?.bestAsk,
+            midpoint: body?.midpoint,
+            spreadPercent: body?.spreadPercent,
+            depth: body?.depth,
+          };
+        case "get_live_volume":
+          return {
+            totalShares: body?.takerVolumeTotalShares,
+            marketsTotal: body?.marketsTotal,
+            markets: body?.markets?.slice(0, 2),
+          };
         default:
           return {};
       }
@@ -406,6 +433,44 @@ async function main() {
         "get_batch_order_books",
         { token_ids: assetIds },
         (body) => body?.count === assetIds.length,
+      );
+      await proveV2(
+        "get_order_book_summary",
+        { token_id: assetId, depth_percent: [1, 5] },
+        (body) => body?.derived === true && Array.isArray(body?.depth),
+      );
+    }
+
+    if (firstEvent?.id) {
+      await proveV2(
+        "get_live_volume",
+        { event_id: firstEvent.id, limit: 5 },
+        (body) => Array.isArray(body?.markets) && typeof body?.marketsTotal === "number",
+      );
+    }
+
+    // Resolution evidence should include both an open and a closed market.
+    if (conditionId) {
+      await proveV2(
+        "get_resolutions",
+        { condition: conditionId },
+        (body) => Array.isArray(body?.resolutions),
+        "get_resolutions_open",
+      );
+    }
+    const closedBody = await proveV2(
+      "list_markets",
+      { closed: true, limit: 1 },
+      (body) => Array.isArray(body?.markets),
+      "list_markets_closed",
+    );
+    const closedCondition = closedBody?.markets?.[0]?.conditionId;
+    if (closedCondition) {
+      await proveV2(
+        "get_resolutions",
+        { condition: closedCondition },
+        (body) => Array.isArray(body?.resolutions),
+        "get_resolutions_closed",
       );
     }
   } catch (err) {
