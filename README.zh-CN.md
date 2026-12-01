@@ -33,6 +33,8 @@ Cursor/Agent Plugin，只查询 **Polymarket 官方公开实时数据**：关键
 - `HolderGroup = { assetId, holders: Holder[] }`；`Holder = { wallet, assetId, outcomeIndex, amount, name, pseudonym, displayUsernamePublic, verified, avgPrice?, entryCostUsdc?, currentPrice?, currentValue?, realizedPnl?, unrealizedPnl?, totalPnl? }` — `amount` 单位为份额（shares）；盈亏字段仅在 `include_pnl` 时出现
 - `OpenInterestRow = { conditionId, scope, valueUsdc }` — 全平台汇总行的 `conditionId` 为 `null`、`scope` 为 `"global"`
 - `BatchPrice = { assetId, buyPrice, sellPrice }`
+- `Resolution = { conditionId, questionId, marketType, status, payouts, winningOutcomeIndex, price, proposedPrice, reproposedPrice, resolvedAt, expectedSettlementTime, wasDisputed, extendedReview, wasArbitrated, resolutionSource, transactionHash, lastUpdatedAt }`
+- 事件返回还包含 `marketsTotal`、`marketsReturned`、`marketsTruncated`；嵌套市场结构取决于 `market_detail`（见下文）。
 
 ## 工具
 
@@ -52,13 +54,24 @@ Cursor/Agent Plugin，只查询 **Polymarket 官方公开实时数据**：关键
 | `get_open_interest` | `GET https://data-api.polymarket.com/v2/oi` | `{ source, openInterest: OpenInterestRow[] }` |
 | `get_batch_prices` | `POST https://clob.polymarket.com/prices` | `{ source, prices: BatchPrice[] }` |
 | `get_batch_order_books` | `POST https://clob.polymarket.com/books` | `{ source, count, orderBooks: OrderBook[] }` |
+| `get_resolutions` | `GET https://data-api.polymarket.com/v2/resolutions` | `{ source, count, resolutions: Resolution[] }` |
+| `get_order_book_summary` | `GET https://clob.polymarket.com/book?token_id=` | `{ source, assetId, bestBid, bestAsk, midpoint, spread, spreadPercent, depth, ... }` |
+| `get_live_volume` | `GET https://data-api.polymarket.com/v2/live-volume?event_id=` | `{ source, unit, metric, takerVolumeTotalShares, markets, marketsTotal, marketsTruncated }` |
 
 补充说明：
 
 - `get_price_history` 三种模式必须且只能选一种：`interval`（`max`、`1m`、`1w`、`1d`、`6h`、`1h`）、`start`/`end`（Unix 秒，跨度不超过 15 天）、`as_of`（某一时刻的价格）。
 - `get_batch_prices` 与 `get_batch_order_books` 使用 **POST** 做批量读取。它们仍然是只读的，不会创建订单。
 - 多值查询参数两套 API 写法不同：Gamma 重复键（`tag_id=2&tag_id=21`），Data API 逗号拼接（`condition=0x…,0x…`）。
-- v0.2.0 新增了表中后 9 个工具。接口细节已对照官方 `@polymarket/client` 0.20.1 与 `@polymarket/bindings` 0.18.2 的源码核对，见 `docs/prd-v2-data-expansion.md`。
+- v0.2.0 新增 9 个工具；v0.3.0 新增结算结果、盘口摘要、事件 taker 成交量。接口细节已对照官方 `@polymarket/client` 0.20.1 与 `@polymarket/bindings` 0.18.2 的源码核对，见 `docs/`。
+
+### v0.3.0 事件返回变更
+
+为避免超大响应（一个体育事件可能含数百个市场），`list_events` 与 `search_markets` 现在默认 `market_detail=none`，不嵌套市场；`get_event` 默认 `market_detail=summary`，最多 20 个市场。传 `market_detail=full` 可恢复 v0.2.0 完整结构；`markets_limit` / `markets_offset` 用于分页。返回包含 `marketsTotal`、`marketsReturned`、`marketsTruncated`。
+
+摘要市场保留 `outcomes[].assetId`，便于继续查价格、盘口和历史，但不包含长描述。
+
+`get_order_book_summary` 返回的是插件计算的指标，不是官方字段。深度按中间价上下百分比区间计算，不平衡度为 `(bidUsdc - askUsdc) / (bidUsdc + askUsdc)`。`get_live_volume` 是累计 taker 成交量（份额），不是已确认的 24 小时速率。`get_resolutions.winningOutcomeIndex` 只在已结算且赔付为明确 1/0 的二元市场给出胜负下标。
 
 ## 认证
 
@@ -106,6 +119,8 @@ CLOB 的 L1/L2 凭证只用于私有请求（下单与账户数据）。本插�
 `prove-evidence/` 当前保留的是 **2026-12-01 08:23（Asia/Shanghai）** 那次本地 prove 的结果，起始时间 `2026-12-01T00:23:13.148Z`。MCP 初始化、工具发现，以及 v0.2.0 全部 **14** 个工具的实盘调用均通过（含 v0.1.0 原有 5 个与新增 9 个）。
 
 `scripts/prove-local.mjs` 可重跑实盘 MCP 调用，并覆盖这些证据文件。`scripts/validate-schema.py` 使用 `/tmp/agent-plugin-schemas` 下的 schema 校验两份清单，依赖 Python `jsonschema` 包。
+
+**v0.3.0 的三个新工具及事件默认返回变更目前只通过离线测试，尚未实盘验证。** 当前证据文件仍是 v0.2.0 的运行结果；请在能访问 Polymarket 的网络下重跑 prove 后，再把 v0.3.0 视为实盘验证完成。
 
 ## 测试
 

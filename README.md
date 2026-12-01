@@ -33,6 +33,8 @@ Sources: [Polymarket API](https://docs.polymarket.com/getting-started/api), [Dis
 - `HolderGroup = { assetId, holders: Holder[] }`; `Holder = { wallet, assetId, outcomeIndex, amount, name, pseudonym, displayUsernamePublic, verified, avgPrice?, entryCostUsdc?, currentPrice?, currentValue?, realizedPnl?, unrealizedPnl?, totalPnl? }` — `amount` is in shares; PnL fields appear only with `include_pnl`
 - `OpenInterestRow = { conditionId, scope, valueUsdc }` — the platform-wide row has `conditionId: null` and `scope: "global"`
 - `BatchPrice = { assetId, buyPrice, sellPrice }`
+- `Resolution = { conditionId, questionId, marketType, status, payouts, winningOutcomeIndex, price, proposedPrice, reproposedPrice, resolvedAt, expectedSettlementTime, wasDisputed, extendedReview, wasArbitrated, resolutionSource, transactionHash, lastUpdatedAt }`
+- Event responses also include `marketsTotal`, `marketsReturned`, `marketsTruncated`; nested markets depend on `market_detail` (see below).
 
 ## Tools
 
@@ -52,13 +54,24 @@ Sources: [Polymarket API](https://docs.polymarket.com/getting-started/api), [Dis
 | `get_open_interest` | `GET https://data-api.polymarket.com/v2/oi` | `{ source, openInterest: OpenInterestRow[] }` |
 | `get_batch_prices` | `POST https://clob.polymarket.com/prices` | `{ source, prices: BatchPrice[] }` |
 | `get_batch_order_books` | `POST https://clob.polymarket.com/books` | `{ source, count, orderBooks: OrderBook[] }` |
+| `get_resolutions` | `GET https://data-api.polymarket.com/v2/resolutions` | `{ source, count, resolutions: Resolution[] }` |
+| `get_order_book_summary` | `GET https://clob.polymarket.com/book?token_id=` | `{ source, assetId, bestBid, bestAsk, midpoint, spread, spreadPercent, depth, ... }` |
+| `get_live_volume` | `GET https://data-api.polymarket.com/v2/live-volume?event_id=` | `{ source, unit, metric, takerVolumeTotalShares, markets, marketsTotal, marketsTruncated }` |
 
 Notes:
 
 - `get_price_history` takes exactly one mode: `interval` (`max`, `1m`, `1w`, `1d`, `6h`, `1h`), or `start`/`end` epoch seconds spanning at most 15 days, or `as_of`.
 - `get_batch_prices` and `get_batch_order_books` use **POST** for batch reads. They are read-only; no orders are created.
 - Multi-value query parameters differ by API: Gamma repeats the key (`tag_id=2&tag_id=21`), Data API joins with commas (`condition=0x…,0x…`).
-- v0.2.0 added the last nine tools (search, events, tags, history, holders, open interest, batch reads). Interface details were cross-checked against the official `@polymarket/client` 0.20.1 and `@polymarket/bindings` 0.18.2 SDK sources; see `docs/prd-v2-data-expansion.md`.
+- v0.2.0 added nine tools (search, events, tags, history, holders, open interest, batch reads). v0.3.0 adds resolutions, order-book summaries, and event taker volume. Interface details were cross-checked against the official `@polymarket/client` 0.20.1 and `@polymarket/bindings` 0.18.2 SDK sources; see `docs/`.
+
+### v0.3.0 event response change
+
+To prevent very large responses (one sports event can contain hundreds of markets), `list_events` and `search_markets` now default to `market_detail=none`. `get_event` defaults to `market_detail=summary` and 20 markets. Use `market_detail=full` for the v0.2.0 shape, and `markets_limit` / `markets_offset` to paginate. Responses include `marketsTotal`, `marketsReturned`, and `marketsTruncated`.
+
+Summary markets retain `outcomes[].assetId` for follow-up price, book, and history calls, but omit long descriptions.
+
+`get_order_book_summary` returns plugin-computed metrics, not official fields. Depth uses bands around midpoint; imbalance is `(bidUsdc - askUsdc) / (bidUsdc + askUsdc)`. `get_live_volume` reports cumulative taker volume in shares, not a verified 24h rate. `get_resolutions.winningOutcomeIndex` is set only for resolved binary markets with unambiguous 1/0 payouts.
 
 ## Authentication
 
@@ -106,6 +119,8 @@ The included `mcp.json` intentionally uses `${CURSOR_PLUGIN_ROOT}` for both the 
 The files in `prove-evidence/` preserve the local prove run from **2026-12-01 08:23 (Asia/Shanghai)**, started at `2026-12-01T00:23:13.148Z`. MCP initialization, tool discovery, and live calls for all **fourteen** v0.2.0 tools passed (the original five plus the nine new ones).
 
 `scripts/prove-local.mjs` repeats the live MCP calls and overwrites the evidence files. `scripts/validate-schema.py` validates the two manifests against schemas in `/tmp/agent-plugin-schemas` and requires the Python `jsonschema` package.
+
+**The three v0.3.0 tools and the new event defaults have passed offline tests but not yet live verification.** The evidence currently on disk is from v0.2.0. Run the prove script on a network that can reach Polymarket before treating v0.3.0 as live-verified.
 
 ## Tests
 
