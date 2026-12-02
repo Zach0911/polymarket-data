@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-01T00:23:13.148Z",
+  "startedAt": "2026-12-01T14:18:21.949Z",
   "steps": [
     {
       "name": "mcp initialize",
@@ -8,7 +8,7 @@
         "protocolVersion": "2024-11-05",
         "serverInfo": {
           "name": "polymarket-data",
-          "version": "0.2.0"
+          "version": "0.3.0"
         },
         "capabilities": {
           "tools": {}
@@ -33,7 +33,10 @@
           "list_holders",
           "get_open_interest",
           "get_batch_prices",
-          "get_batch_order_books"
+          "get_batch_order_books",
+          "get_resolutions",
+          "get_order_book_summary",
+          "get_live_volume"
         ],
         "missing": []
       }
@@ -56,12 +59,12 @@
             "outcomes": [
               {
                 "label": "Yes",
-                "price": "0.0125",
+                "price": "0.0115",
                 "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401"
               },
               {
                 "label": "No",
-                "price": "0.9875",
+                "price": "0.9885",
                 "assetId": "25659310674993675562345759665114759892400026242514633218387667107987341231962"
               }
             ],
@@ -85,12 +88,12 @@
             "outcomes": [
               {
                 "label": "Yes",
-                "price": "0.1195",
+                "price": "0.1155",
                 "assetId": "54533043819946592547517511176940999955633860128497669742211153063842200957669"
               },
               {
                 "label": "No",
-                "price": "0.8805",
+                "price": "0.8845",
                 "assetId": "87854174148074652060467921081181402357467303721471806610111179101805869578687"
               }
             ],
@@ -113,21 +116,21 @@
         "source": "https://clob.polymarket.com/book?token_id=32338220190071351435772801779725302244575775216413325951443816017994629993401",
         "market": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
         "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401",
-        "timestamp": "1796084572160",
-        "hash": "a69efdcd8b55da299ade7bd27633a1f7f22cb504",
+        "timestamp": "1796134705381",
+        "hash": "1705351736482b88ce0e67284271f3e4d89f3b2d",
         "minOrderSize": "5",
         "tickSize": "0.001",
         "negRisk": false,
-        "lastTradePrice": "0.987",
-        "bidCount": 12,
+        "lastTradePrice": "0.988",
+        "bidCount": 11,
         "askCount": 184,
         "bestBidLast": {
-          "price": "0.012",
-          "size": "5478.99"
+          "price": "0.011",
+          "size": "7657.49"
         },
         "bestAskLast": {
-          "price": "0.013",
-          "size": "441.75"
+          "price": "0.012",
+          "size": "3671.64"
         }
       }
     },
@@ -144,11 +147,11 @@
         },
         "priceQuote": {
           "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401",
-          "buyPrice": "0.012",
-          "sellPrice": "0.013",
-          "midpoint": "0.0125",
+          "buyPrice": "0.011",
+          "sellPrice": "0.012",
+          "midpoint": "0.0115",
           "spread": "0.001",
-          "lastTradePrice": "0.013",
+          "lastTradePrice": "0.012",
           "lastTradeSide": "BUY"
         }
       }
@@ -162,33 +165,33 @@
           "limit": 5,
           "offset": 0,
           "has_more": true,
-          "next_cursor": "eyJkYXRhIjp7InR5cGUiOiJ0cmFkZXMiLCJwYXJhbXMiOnsibCI6NSwidHMiOjE3OTYwNzg0MTcsInNxIjoiOTgyNDg2MjIwMDAyMTAyMDMwIiwiZCI6NX19LCJzaWciOiI1NDcyODBkZmFmN2YxNWFjYzM2NDZlOWIzMTMyMWViYyJ9"
+          "next_cursor": "eyJkYXRhIjp7InR5cGUiOiJ0cmFkZXMiLCJwYXJhbXMiOnsibCI6NSwidHMiOjE3OTYxMjI2NjQsInNxIjoiOTgyNzgxMjAwMDAwNDAwNDMwIiwiZCI6NX19LCJzaWciOiI0ODUzYjVhZmRjYjBlZWMxNTZiYTc1ODQ0NDkzNTZhNyJ9"
         },
         "count": 5,
         "samples": [
           {
-            "side": "BUY",
-            "tokenId": "32338220190071351435772801779725302244575775216413325951443816017994629993401",
-            "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
-            "size": 76.923077,
-            "price": 0.013,
-            "timestamp": 1796082960,
-            "transactionHash": "0xd81e539e65b74ba8ad770579c666add2fb548e375287c3035f3c5ec350dfb93c",
-            "title": "Xi Jinping out before 2027?",
-            "outcome": "Yes",
-            "proxyWallet": "0x54ef…943f"
-          },
-          {
-            "side": "BUY",
+            "side": "SELL",
             "tokenId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
             "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
-            "size": 8766.53,
+            "size": 576.42,
             "price": 0.988,
-            "timestamp": 1796079981,
-            "transactionHash": "0x7d8d8f1213ebf6b97c459312e9795affc60cec2e2984797a903e23f0b922c0b5",
+            "timestamp": 1796129059,
+            "transactionHash": "0x2d6db4efaaf449b788e0a5085c47dbde6e7a46ade62451bda75e3cc0cf06e158",
             "title": "Xi Jinping out before 2027?",
             "outcome": "No",
-            "proxyWallet": "0x1779…4822"
+            "proxyWallet": "0x8bf7…961a"
+          },
+          {
+            "side": "SELL",
+            "tokenId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
+            "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+            "size": 2000,
+            "price": 0.988,
+            "timestamp": 1796128000,
+            "transactionHash": "0xd1a48fcebbd70db22105f532ee6b5e557e26c1e201fb418b0ecfe37f9d18849d",
+            "title": "Xi Jinping out before 2027?",
+            "outcome": "No",
+            "proxyWallet": "0x05df…882d"
           }
         ]
       }
@@ -206,12 +209,12 @@
         "outcomes": [
           {
             "label": "Yes",
-            "price": "0.0125",
+            "price": "0.0115",
             "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401"
           },
           {
             "label": "No",
-            "price": "0.9875",
+            "price": "0.9885",
             "assetId": "25659310674993675562345759665114759892400026242514633218387667107987341231962"
           }
         ]
@@ -224,15 +227,15 @@
         "source": "https://data-api.polymarket.com/v2/prices-history?token_id=32338220190071351435772801779725302244575775216413325951443816017994629993401&interval=1d&limit=5",
         "count": 5,
         "first": {
-          "timestamp": 1795998240,
-          "time": "2026-11-30T00:24:00.000Z",
-          "price": 0.0165,
+          "timestamp": 1796048220,
+          "time": "2026-11-30T14:17:00.000Z",
+          "price": 0.0155,
           "resolutionSeconds": 60
         },
         "last": {
-          "timestamp": 1795998480,
-          "time": "2026-11-30T00:28:00.000Z",
-          "price": 0.0165,
+          "timestamp": 1796048460,
+          "time": "2026-11-30T14:21:00.000Z",
+          "price": 0.0155,
           "resolutionSeconds": 60
         }
       }
@@ -243,12 +246,12 @@
       "detail": {
         "source": "https://gamma-api.polymarket.com/events/keyset?limit=2&closed=false&order=volume24hr&ascending=false",
         "count": 2,
-        "nextCursor": "T1wCVoX2_usHJvCX0loVaPlvvdghGnP74QNCvUKvDxF7InYiOjEsImsiOiJldmVudHMiLCJvaCI6IjU2NzMxYTk3ZTVjNjVlOTY3ZGNmMmRlYTgzZGE5YjhmNTVkZGE1OTQ1MmY1MjkwNmVmY2I3YmY0NjY2NzUwMGMiLCJrZXlzIjpbeyJ0IjoiZmxvYXQiLCJ2Ijo0MTE0MzAzLjg2NzUyNX0seyJ0Ijoic3RyaW5nIiwidiI6IjEzOTk4MjIifV19",
+        "nextCursor": "paw4FqLUWEFCqBRgxNWPlaU4oxJo4WFuWXnuTQBA6ZF7InYiOjEsImsiOiJldmVudHMiLCJvaCI6IjU2NzMxYTk3ZTVjNjVlOTY3ZGNmMmRlYTgzZGE5YjhmNTVkZGE1OTQ1MmY1MjkwNmVmY2I3YmY0NjY2NzUwMGMiLCJrZXlzIjpbeyJ0IjoiZmxvYXQiLCJ2Ijo1NzIxOTI2LjM1NTgzOTAwM30seyJ0Ijoic3RyaW5nIiwidiI6IjE0ODQ0MzMifV19",
         "first": {
           "id": "770450",
           "slug": "fed-decision-in-december-20260729232808632",
           "title": "Fed Decision in December?",
-          "markets": 5
+          "markets": 0
         }
       }
     },
@@ -336,7 +339,7 @@
           {
             "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
             "scope": "market",
-            "valueUsdc": 4600753.738694
+            "valueUsdc": 4604498.598694
           }
         ]
       }
@@ -350,7 +353,7 @@
           {
             "conditionId": null,
             "scope": "global",
-            "valueUsdc": 311169129.203188
+            "valueUsdc": 302826222.001894
           }
         ]
       }
@@ -363,13 +366,13 @@
         "prices": [
           {
             "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401",
-            "buyPrice": "0.012",
-            "sellPrice": "0.013"
+            "buyPrice": "0.011",
+            "sellPrice": "0.012"
           },
           {
             "assetId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
-            "buyPrice": "0.987",
-            "sellPrice": "0.988"
+            "buyPrice": "0.988",
+            "sellPrice": "0.989"
           }
         ]
       }
@@ -383,18 +386,112 @@
         "books": [
           {
             "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401",
-            "bids": 12,
+            "bids": 11,
             "asks": 184
           },
           {
             "assetId": "25659310674993675562345759665114759892400026242514633218387667107987341231962",
             "bids": 184,
-            "asks": 12
+            "asks": 11
+          }
+        ]
+      }
+    },
+    {
+      "name": "get_order_book_summary (live)",
+      "ok": true,
+      "detail": {
+        "source": "https://clob.polymarket.com/book?token_id=32338220190071351435772801779725302244575775216413325951443816017994629993401",
+        "bestBid": 0.011,
+        "bestAsk": 0.012,
+        "midpoint": 0.0115,
+        "spreadPercent": 8.695652,
+        "depth": [
+          {
+            "percent": 1,
+            "bidShares": 0,
+            "bidUsdc": 0,
+            "bidLevels": 0,
+            "askShares": 0,
+            "askUsdc": 0,
+            "askLevels": 0,
+            "imbalance": null
+          },
+          {
+            "percent": 5,
+            "bidShares": 7657.49,
+            "bidUsdc": 84.23239,
+            "bidLevels": 1,
+            "askShares": 3671.64,
+            "askUsdc": 44.05968,
+            "askLevels": 1,
+            "imbalance": 0.313135
+          }
+        ]
+      }
+    },
+    {
+      "name": "get_live_volume (live)",
+      "ok": true,
+      "detail": {
+        "source": "https://data-api.polymarket.com/v2/live-volume?event_id=770450",
+        "totalShares": 79660967.445356,
+        "marketsTotal": 5,
+        "markets": [
+          {
+            "conditionId": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0",
+            "takerVolumeShares": 20551778.839071
+          },
+          {
+            "conditionId": "0x8a4196617dcb703e49d9bb36d3847bf6a75fd364dbd19f8d408ac944bf1a03d8",
+            "takerVolumeShares": 16833708.081405
+          }
+        ]
+      }
+    },
+    {
+      "name": "get_resolutions_open (live)",
+      "ok": true,
+      "detail": {
+        "source": "https://data-api.polymarket.com/v2/resolutions?condition=0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+        "count": 1,
+        "rows": [
+          {
+            "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+            "status": "posed",
+            "payouts": null,
+            "winningOutcomeIndex": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "list_markets_closed (live)",
+      "ok": true,
+      "detail": {
+        "source": "https://gamma-api.polymarket.com/markets?limit=1&closed=true"
+      }
+    },
+    {
+      "name": "get_resolutions_closed (live)",
+      "ok": true,
+      "detail": {
+        "source": "https://data-api.polymarket.com/v2/resolutions?condition=0xe3b423dfad8c22ff75c9899c4e8176f628cf4ad4caa00481764d320e7415f7a9",
+        "count": 1,
+        "rows": [
+          {
+            "conditionId": "0xe3b423dfad8c22ff75c9899c4e8176f628cf4ad4caa00481764d320e7415f7a9",
+            "status": "resolved",
+            "payouts": [
+              0,
+              1000000
+            ],
+            "winningOutcomeIndex": 1
           }
         ]
       }
     }
   ],
-  "finishedAt": "2026-12-01T00:23:21.507Z",
+  "finishedAt": "2026-12-01T14:18:46.148Z",
   "passed": true
 }

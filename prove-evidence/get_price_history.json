@@ -4,33 +4,33 @@
   "count": 5,
   "points": [
     {
-      "timestamp": 1795998240,
-      "time": "2026-11-30T00:24:00.000Z",
-      "price": 0.0165,
+      "timestamp": 1796048220,
+      "time": "2026-11-30T14:17:00.000Z",
+      "price": 0.0155,
       "resolutionSeconds": 60
     },
     {
-      "timestamp": 1795998300,
-      "time": "2026-11-30T00:25:00.000Z",
-      "price": 0.0165,
+      "timestamp": 1796048280,
+      "time": "2026-11-30T14:18:00.000Z",
+      "price": 0.0155,
       "resolutionSeconds": 60
     },
     {
-      "timestamp": 1795998360,
-      "time": "2026-11-30T00:26:00.000Z",
-      "price": 0.0165,
+      "timestamp": 1796048340,
+      "time": "2026-11-30T14:19:00.000Z",
+      "price": 0.0155,
       "resolutionSeconds": 60
     },
     {
-      "timestamp": 1795998420,
-      "time": "2026-11-30T00:27:00.000Z",
-      "price": 0.0165,
+      "timestamp": 1796048400,
+      "time": "2026-11-30T14:20:00.000Z",
+      "price": 0.0155,
       "resolutionSeconds": 60
     },
     {
-      "timestamp": 1795998480,
-      "time": "2026-11-30T00:28:00.000Z",
-      "price": 0.0165,
+      "timestamp": 1796048460,
+      "time": "2026-11-30T14:21:00.000Z",
+      "price": 0.0155,
       "resolutionSeconds": 60
     }
   ],
@@ -38,6 +38,6 @@
     "limit": 5,
     "offset": 0,
     "has_more": true,
-    "next_cursor": "eyJkYXRhIjp7InR5cGUiOiJwcmljZXNfaGlzdG9yeSIsInBhcmFtcyI6eyJsIjo1LCJ0cyI6MTc5NTk5ODQ4MCwic3EiOiI2MCIsImQiOjV9fSwic2lnIjoiYmFiOGYwNTI0NDU3NTUyNDc2YjBiYzU4MWFiMTk0NjEifQ"
+    "next_cursor": "eyJkYXRhIjp7InR5cGUiOiJwcmljZXNfaGlzdG9yeSIsInBhcmFtcyI6eyJsIjo1LCJ0cyI6MTc5NjA0ODQ2MCwic3EiOiI2MCIsImQiOjV9fSwic2lnIjoiMDUxZDFkMWUyNGVhZjU3ODZhNmMyMDkyNDc1MmFhN2UifQ"
   }
 }

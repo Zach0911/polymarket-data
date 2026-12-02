@@ -1,0 +1,25 @@
+{
+  "source": "https://data-api.polymarket.com/v2/resolutions?condition=0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+  "count": 1,
+  "resolutions": [
+    {
+      "conditionId": "0xa467b14d51f01b957109d9cbb1d6c124fab2a089d52ed8f471d23c2812e743b7",
+      "questionId": "0x1d925c6933062c2e38031293612d8680ffa097c5d3ba2f87a8ecc565bd47183e",
+      "marketType": null,
+      "status": "posed",
+      "payouts": null,
+      "winningOutcomeIndex": null,
+      "price": "69",
+      "proposedPrice": "69",
+      "reproposedPrice": "69",
+      "resolvedAt": null,
+      "expectedSettlementTime": null,
+      "wasDisputed": false,
+      "extendedReview": false,
+      "wasArbitrated": null,
+      "resolutionSource": null,
+      "transactionHash": "0x5bfff82de66f71fba12b82698b6593a3d7352469ae2d3f708a94ab159c87413b",
+      "lastUpdatedAt": "1751574957"
+    }
+  ]
+}

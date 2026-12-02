@@ -1,0 +1,30 @@
+{
+  "source": "https://data-api.polymarket.com/v2/live-volume?event_id=770450",
+  "unit": "shares",
+  "metric": "cumulative taker volume",
+  "takerVolumeTotalShares": 79660967.445356,
+  "markets": [
+    {
+      "conditionId": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0",
+      "takerVolumeShares": 20551778.839071
+    },
+    {
+      "conditionId": "0x8a4196617dcb703e49d9bb36d3847bf6a75fd364dbd19f8d408ac944bf1a03d8",
+      "takerVolumeShares": 16833708.081405
+    },
+    {
+      "conditionId": "0xf17ad24eb4ad57926495b114149c765b9b95bc286eadc91cbbfa901ceb10d0b8",
+      "takerVolumeShares": 15784973.705564
+    },
+    {
+      "conditionId": "0xa5f8a44504de30fa36fff2406b2b27b3d15476ed50448e4fc3ead4861d8a5e3e",
+      "takerVolumeShares": 15088525.050567
+    },
+    {
+      "conditionId": "0xb9aee520bf51ac5f00b5c43e54ef9245bc9fcdef866ce8a33025f9a441cc651d",
+      "takerVolumeShares": 11401981.768749
+    }
+  ],
+  "marketsTotal": 5,
+  "marketsTruncated": false
+}

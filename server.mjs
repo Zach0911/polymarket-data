@@ -371,13 +371,18 @@ function mapOpenInterest(raw) {
 function mapResolution(raw) {
   if (!raw || typeof raw !== "object") return raw;
   const payouts = Array.isArray(raw.payouts) ? raw.payouts : null;
-  // Only a resolved binary market with an unambiguous 1/0 payout has a winner.
-  // Proposed prices, disputes, and 0.5/0.5 voids must not be read as outcomes.
+  // Only a resolved binary market with an unambiguous all-or-nothing payout has a
+  // winner. Official Data API may return 0/1 or scaled units such as 0/1e6.
+  // Proposed prices, disputes, equal splits (e.g. 0.5/0.5), and both-nonzero
+  // payouts must not be read as outcomes.
   let winningOutcomeIndex = null;
   if (raw.status === "resolved" && payouts?.length === 2) {
     const values = payouts.map(Number);
-    if (values[0] === 1 && values[1] === 0) winningOutcomeIndex = 0;
-    if (values[0] === 0 && values[1] === 1) winningOutcomeIndex = 1;
+    if (values.every(Number.isFinite)) {
+      const [a, b] = values;
+      if (a > 0 && b === 0) winningOutcomeIndex = 0;
+      else if (b > 0 && a === 0) winningOutcomeIndex = 1;
+    }
   }
   return {
     conditionId: raw.condition_id ?? null,

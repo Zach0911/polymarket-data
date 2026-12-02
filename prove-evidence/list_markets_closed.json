@@ -1,0 +1,46 @@
+{
+  "source": "https://gamma-api.polymarket.com/markets?limit=1&closed=true",
+  "count": 1,
+  "markets": [
+    {
+      "id": "12",
+      "slug": "will-joe-biden-get-coronavirus-before-the-election",
+      "question": "Will Joe Biden get Coronavirus before the election?",
+      "conditionId": "0xe3b423dfad8c22ff75c9899c4e8176f628cf4ad4caa00481764d320e7415f7a9",
+      "version": "v1",
+      "active": true,
+      "closed": true,
+      "archived": false,
+      "acceptingOrders": null,
+      "enableOrderBook": null,
+      "endDate": "2020-11-04T00:00:00Z",
+      "startDate": null,
+      "volume": "32257.445115",
+      "volume24hr": 0,
+      "liquidity": "0",
+      "description": "This is a market on if presidential candidate Joe Biden will test positive for COVID-19 before November 3rd, 2020. This will be defined as Joe publicly announcing - via any medium, including social media - that he has tested positive for COVID-19, or some variation of that statement. If it is in reference to antibodies, or he doesn’t publicly acknowledge it, the market will resolve to No.\nIn the event of ambiguity in terms of the market outcome, the market will be resolved at the sole discretion of the Markets Integrity Committee (MIC).",
+      "resolutionSource": null,
+      "umaResolutionStatus": null,
+      "outcomes": [
+        {
+          "label": "Yes",
+          "price": "0",
+          "assetId": "53135072462907880191400140706440867753044989936304433583131786753949599718775"
+        },
+        {
+          "label": "No",
+          "price": "0",
+          "assetId": "60869871469376321574904667328762911501870754872924453995477779862968218702336"
+        }
+      ],
+      "events": [
+        {
+          "id": "4690",
+          "slug": "will-joe-biden-get-coronavirus-before-the-election",
+          "title": "Will Joe Biden get Coronavirus before the election?"
+        }
+      ],
+      "assetIdSource": "clobTokenIds"
+    }
+  ]
+}

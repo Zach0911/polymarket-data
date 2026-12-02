@@ -1,0 +1,36 @@
+{
+  "source": "https://clob.polymarket.com/book?token_id=32338220190071351435772801779725302244575775216413325951443816017994629993401",
+  "assetId": "32338220190071351435772801779725302244575775216413325951443816017994629993401",
+  "timestamp": "1796134711946",
+  "derived": true,
+  "bestBid": 0.011,
+  "bestAsk": 0.012,
+  "midpoint": 0.0115,
+  "spread": 0.001,
+  "spreadPercent": 8.695652,
+  "depth": [
+    {
+      "percent": 1,
+      "bidShares": 0,
+      "bidUsdc": 0,
+      "bidLevels": 0,
+      "askShares": 0,
+      "askUsdc": 0,
+      "askLevels": 0,
+      "imbalance": null
+    },
+    {
+      "percent": 5,
+      "bidShares": 7657.49,
+      "bidUsdc": 84.23239,
+      "bidLevels": 1,
+      "askShares": 3671.64,
+      "askUsdc": 44.05968,
+      "askLevels": 1,
+      "imbalance": 0.313135
+    }
+  ],
+  "tickSize": "0.001",
+  "minOrderSize": "5",
+  "lastTradePrice": "0.988"
+}

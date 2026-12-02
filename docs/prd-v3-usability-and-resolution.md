@@ -138,5 +138,5 @@ v2 实盘证据（2026-12-01）：
 - [x] 个人钱包与排行榜暂缓
 - [x] 实现 P0 与三个 P1 工具（`server.mjs`，版本 0.3.0，共 17 个工具）
 - [x] 离线测试通过（35/35，含 600 市场体积预算、结算胜负约束、盘口计算）
-- [ ] 实盘 prove（脚本已扩展，**尚未运行**；当前证据仍为 v0.2.0）
+- [x] 实盘 prove 通过（`node scripts/prove-local.mjs`，22/22；含已结算/未结算、盘口摘要、live volume；证据见 `prove-evidence/`，2026-12-01）。测试中修复实盘 `payouts` 量纲（如 `0/1e6`）导致无法推导胜者的问题，详见 `docs/test-report-v0.3.0.md`
 - [x] 文档同步（SKILL.md、README 中英文、plugin.json）

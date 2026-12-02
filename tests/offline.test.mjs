@@ -517,10 +517,21 @@ test("get_resolutions maps lifecycle fields and derives a winner only when resol
   assert.equal(row.status, "resolved");
   assert.equal(row.transactionHash, null);
   assert.equal(row.marketType, "BINARY");
+
+  // Live Data API often returns scaled all-or-nothing payouts (e.g. 0 / 1e6).
+  respondWith({ data: [{ condition_id: COND, status: "resolved", payouts: [0, 1000000] }] });
+  const scaled = await call("get_resolutions", { condition: COND });
+  assert.equal(scaled.resolutions[0].winningOutcomeIndex, 1);
 });
 
 test("get_resolutions never infers winners from proposed, disputed, or void payouts", async () => {
-  for (const [status, payouts] of [["proposed", ["1", "0"]], ["disputed", ["1", "0"]], ["resolved", ["0.5", "0.5"]]]) {
+  for (const [status, payouts] of [
+    ["proposed", ["1", "0"]],
+    ["disputed", ["1", "0"]],
+    ["resolved", ["0.5", "0.5"]],
+    ["resolved", [500000, 500000]],
+    ["resolved", [1, 2]],
+  ]) {
     respondWith({ data: [{ condition_id: COND, status, payouts }] });
     const { resolutions } = await call("get_resolutions", { event_id: "123" });
     assert.equal(resolutions[0].winningOutcomeIndex, null, `${status} ${payouts}`);

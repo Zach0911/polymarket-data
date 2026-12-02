@@ -1,0 +1,28 @@
+{
+  "source": "https://data-api.polymarket.com/v2/resolutions?condition=0xe3b423dfad8c22ff75c9899c4e8176f628cf4ad4caa00481764d320e7415f7a9",
+  "count": 1,
+  "resolutions": [
+    {
+      "conditionId": "0xe3b423dfad8c22ff75c9899c4e8176f628cf4ad4caa00481764d320e7415f7a9",
+      "questionId": null,
+      "marketType": null,
+      "status": "resolved",
+      "payouts": [
+        0,
+        1000000
+      ],
+      "winningOutcomeIndex": 1,
+      "price": null,
+      "proposedPrice": null,
+      "reproposedPrice": null,
+      "resolvedAt": "2020-11-02T16:31:01Z",
+      "expectedSettlementTime": null,
+      "wasDisputed": false,
+      "extendedReview": false,
+      "wasArbitrated": null,
+      "resolutionSource": "reported",
+      "transactionHash": "0x565a7174721ba7c12e54c39283a05db008db36fac703bbeb7910fca1af2e918d",
+      "lastUpdatedAt": "2020-11-02T16:31:01Z"
+    }
+  ]
+}
