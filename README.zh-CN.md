@@ -94,9 +94,11 @@ Cursor/Agent Plugin，为 AI 的预测市场研究提供 **Polymarket 官方公�
 
 CLOB 的 L1/L2 凭证只用于私有请求（下单与账户数据）。本插件不封装这些接口。
 
-## 私有备份状态
+## 项目状态
 
-本仓库是 Zach0911 及经其明确同意的极小范围的私有备份。它没有提交到 Cursor Marketplace 或 cursor.directory。未经所有者批准，不要转为公开，也不要外传本安装说明。
+本项目是由 Zach0911 维护的非官方开源项目，采用 [MIT 许可证](LICENSE)。它不由 Polymarket 开发或背书，也尚未提交到 Cursor Marketplace 或 cursor.directory。
+
+本插件只读取 Polymarket 公开数据，不需要也不接受 Polymarket 凭证、私钥或钱包认证。
 
 ## 安装（Cursor IDE）
 
@@ -104,7 +106,7 @@ CLOB 的 L1/L2 凭证只用于私有请求（下单与账户数据）。本插�
 
 1. 安装 Node.js 18 或更高版本，用 `node --version` 确认。不需要执行 `npm install`。
 2. 确认本机能访问 `gamma-api.polymarket.com`、`clob.polymarket.com`、`data-api.polymarket.com`。中国大陆无法直连这些域名，需要代理。Node 的 `fetch` **不会**读取系统代理设置，所以要用 TUN 模式（也叫虚拟网卡/增强模式，在网络层全局接管），只开浏览器代理或系统代理不够。
-3. 把本私有仓库克隆到普通工作目录：
+3. 把本仓库克隆到普通工作目录：
 
    ```bash
    git clone https://github.com/Zach0911/polymarket-data.git

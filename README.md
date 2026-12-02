@@ -94,9 +94,11 @@ Summary markets retain `outcomes[].assetId` for follow-up price, book, and histo
 
 CLOB L1/L2 credentials are documented only for private CLOB requests (orders and account data). This plugin does not wrap those endpoints.
 
-## Private backup status
+## Project status
 
-This repository is a private backup for Zach0911 and others explicitly approved by the owner. It has not been submitted to Cursor Marketplace or cursor.directory. Do not make it public or publish these installation instructions without the owner's approval.
+This is an unofficial open-source project maintained by Zach0911 and released under the [MIT License](LICENSE). It is not developed or endorsed by Polymarket and has not been submitted to Cursor Marketplace or cursor.directory.
+
+The plugin reads public Polymarket data only. It does not require or accept Polymarket credentials, private keys, or wallet authentication.
 
 ## Install (Cursor IDE)
 
@@ -104,7 +106,7 @@ This is an Agent Plugin with a root `plugin.json`, `mcp.json`, and `skills/` dir
 
 1. Install Node.js 18 or later and check it with `node --version`. No `npm install` is needed.
 2. Make sure this machine can reach `gamma-api.polymarket.com`, `clob.polymarket.com`, and `data-api.polymarket.com`. These hosts are not reachable directly from mainland China, so a proxy is required. Node's `fetch` does **not** follow the OS system proxy, so use a TUN / enhanced-mode VPN (system-wide at the network layer) rather than a browser-only or system-proxy-only setup.
-3. Clone this private repository into a normal workspace:
+3. Clone this repository into a normal workspace:
 
    ```bash
    git clone https://github.com/Zach0911/polymarket-data.git
