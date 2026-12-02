@@ -2,22 +2,31 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Cursor/Agent Plugin that queries **official Polymarket public live data** only: keyword search, events and categories, market listings, prices and order books, price history, top holders, open interest, and recent trades.
+Cursor/Agent Plugin for AI-assisted prediction-market research using **official Polymarket public data**: keyword search, events and categories, market listings, prices and order books, liquidity metrics, price history, resolution outcomes, top holders, open interest, taker volume, and recent trades.
 
-It is data-query only. It does not place orders, submit bets, manage wallets, or give trading or investment advice.
+It provides data and clearly defined derived metrics for investment research. It does not place orders, submit bets, manage wallets, issue buy/sell instructions, or promise returns. Final decisions remain with the user.
 
 **This is an unofficial plugin. It is not developed or endorsed by Polymarket.** No Polymarket account or API key is required. The MCP server runs on Node.js 18+ and has no npm dependencies.
+
+**Current version: v0.3.0** · 17 MCP tools · Offline tests **35/35** · Live prove **22/22** (2026-12-01) · [Test report](docs/test-report-v0.3.0.md)
 
 Official API surfaces used:
 
 - Gamma API: `https://gamma-api.polymarket.com` — market catalog and metadata
 - CLOB API: `https://clob.polymarket.com` — prices and order books
-- Data API v2: `https://data-api.polymarket.com/v2` — public trade feed, price history, holders, open interest
+- Data API v2: `https://data-api.polymarket.com/v2` — public trade feed, price history, holders, open interest, resolutions, taker volume
 
 Sources: [Polymarket API](https://docs.polymarket.com/getting-started/api), [Discover Markets](https://docs.polymarket.com/market-data/discover-markets), [Prices and Order Books](https://docs.polymarket.com/market-data/prices-order-books), [Data API v2](https://docs.polymarket.com/api-reference/data-api/overview).
 
-## Domain types
+## Typical workflow
 
+1. **Discover**: `search_markets` with `q`, or `list_events` with a tag, date, or volume filter.
+2. **Inspect**: `get_event` returns up to 20 summary markets by default. Pick a market from `markets`.
+3. **Analyze price and liquidity**: use the outcome's `outcomes[].assetId` with `get_prices`, `get_price_history`, and `get_order_book_summary`.
+4. **Analyze activity**: use the market's `conditionId` with `list_trades`, `list_holders`, and `get_open_interest`.
+5. **Check the final result**: use `get_resolutions` with `condition` or `event_id`. Only `winningOutcomeIndex` 0 or 1 identifies an unambiguous binary winner.
+
+## Domain types
 - `Market = { id, slug, question, conditionId, version, active, closed, archived, acceptingOrders, enableOrderBook, startDate, endDate, volume, volume24hr, liquidity, description, resolutionSource, umaResolutionStatus, outcomes: Outcome[], events: EventRef[], assetIdSource }`
 - `Outcome = { label, price, assetId }` — label and price come from official `outcomes` / `outcomePrices` (JSON-encoded strings, combined by index); `assetId` is `positionIds[i]` when `version` is `v2`, or parsed `clobTokenIds[i]` when `version` is `v1`
 - `EventRef = { id, slug, title }`
@@ -67,11 +76,11 @@ Notes:
 
 ### v0.3.0 event response change
 
-To prevent very large responses (one sports event can contain hundreds of markets), `list_events` and `search_markets` now default to `market_detail=none`. `get_event` defaults to `market_detail=summary` and 20 markets. Use `market_detail=full` for the v0.2.0 shape, and `markets_limit` / `markets_offset` to paginate. Responses include `marketsTotal`, `marketsReturned`, and `marketsTruncated`.
+To prevent very large responses (one sports event can contain hundreds of markets), `list_events` and `search_markets` now default to `market_detail=none`. `get_event` defaults to `market_detail=summary` and 20 markets. Use `market_detail=full` for complete market fields, and `markets_limit` / `markets_offset` to paginate; `full` is also limited to 20 unless you override it. Responses include `marketsTotal`, `marketsReturned`, and `marketsTruncated`.
 
 Summary markets retain `outcomes[].assetId` for follow-up price, book, and history calls, but omit long descriptions.
 
-`get_order_book_summary` returns plugin-computed metrics, not official fields. Depth uses bands around midpoint; imbalance is `(bidUsdc - askUsdc) / (bidUsdc + askUsdc)`. `get_live_volume` reports cumulative taker volume in shares, not a verified 24h rate. `get_resolutions.winningOutcomeIndex` is set only for resolved binary markets with unambiguous 1/0 payouts.
+`get_order_book_summary` returns plugin-computed metrics, not official fields. Depth uses bands around midpoint; imbalance is `(bidUsdc - askUsdc) / (bidUsdc + askUsdc)`. `get_live_volume` reports cumulative taker volume in shares, not a verified 24h rate. `get_resolutions.winningOutcomeIndex` is set only for resolved binary markets with an all-or-nothing payout (one side positive, the other zero); scaled payouts such as `0/1000000` are supported. Equal or both-nonzero payouts return `null`.
 
 ## Authentication
 
@@ -126,12 +135,13 @@ The files in `prove-evidence/` preserve the local prove run from **2026-12-01 22
 node --test tests/*.test.mjs
 ```
 
-Offline tests mock `fetch` and need no network. They check request URLs and methods, parameter validation, and response field mapping.
+Offline tests mock `fetch` and need no network. They check request URLs and methods, parameter validation, response field mapping, event-size budgets, and resolution/order-book edge cases. Current result: **35/35 passed**. Live MCP verification: **22/22 passed**; see [the v0.3.0 test report](docs/test-report-v0.3.0.md).
 
 ## Layout
 
 ```
 plugin.json
+LICENSE
 mcp.json
 server.mjs
 skills/polymarket-data/SKILL.md

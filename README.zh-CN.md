@@ -2,22 +2,31 @@
 
 [English](README.md) | 简体中文
 
-Cursor/Agent Plugin，只查询 **Polymarket 官方公开实时数据**：关键词搜索、事件与分类、市场列表、价格与盘口、价格历史、持仓大户、未平仓量、近期公开成交。
+Cursor/Agent Plugin，为 AI 的预测市场研究提供 **Polymarket 官方公开数据**：关键词搜索、事件与分类、市场列表、价格与盘口、流动性指标、价格历史、结算结果、持仓大户、未平仓量、taker 成交量、近期公开成交。
 
-本插件只做数据查询。它不下单、不提交投注、不管理钱包，也不提供交易或投资建议。
+本插件提供数据与口径明确的派生指标，供投资研究使用。它不下单、不提交投注、不管理钱包，不发出买卖指令，也不承诺收益；最终决策由用户作出。
 
 **本插件为非官方插件，与 Polymarket 没有隶属关系，也未获其背书。** 使用不需要 Polymarket 账号或 API key。MCP 服务端基于 Node.js 18+，无 npm 依赖。
+
+**当前版本：v0.3.0** · 17 个 MCP 工具 · 离线测试 **35/35** · 实盘验证 **22/22**（2026-12-01）· [测试报告](docs/test-report-v0.3.0.md)
 
 使用的官方接口：
 
 - Gamma API：`https://gamma-api.polymarket.com` — 市场目录与元数据
 - CLOB API：`https://clob.polymarket.com` — 价格与盘口
-- Data API v2：`https://data-api.polymarket.com/v2` — 公开成交流、价格历史、持仓、未平仓量
+- Data API v2：`https://data-api.polymarket.com/v2` — 公开成交流、价格历史、持仓、未平仓量、结算结果、taker 成交量
 
 出处：[Polymarket API](https://docs.polymarket.com/getting-started/api)、[Discover Markets](https://docs.polymarket.com/market-data/discover-markets)、[Prices and Order Books](https://docs.polymarket.com/market-data/prices-order-books)、[Data API v2](https://docs.polymarket.com/api-reference/data-api/overview)。
 
-## 数据结构
+## 常用调用链
 
+1. **发现事件**：用 `search_markets` 的 `q` 搜索，或用 `list_events` 按标签、日期、成交额筛选。
+2. **查看市场**：`get_event` 默认返回最多 20 条摘要市场，从 `markets` 中选择目标。
+3. **分析价格与流动性**：将选项的 `outcomes[].assetId` 传给 `get_prices`、`get_price_history`、`get_order_book_summary`。
+4. **分析活跃度**：将市场的 `conditionId` 传给 `list_trades`、`list_holders`、`get_open_interest`。
+5. **确认最终结果**：用 `get_resolutions` 的 `condition` 或 `event_id` 查询。只有 `winningOutcomeIndex` 为 0 或 1 时，才代表无歧义的二元市场胜负。
+
+## 数据结构
 - `Market = { id, slug, question, conditionId, version, active, closed, archived, acceptingOrders, enableOrderBook, startDate, endDate, volume, volume24hr, liquidity, description, resolutionSource, umaResolutionStatus, outcomes: Outcome[], events: EventRef[], assetIdSource }`
 - `Outcome = { label, price, assetId }` — label 与 price 取自官方 `outcomes` / `outcomePrices`（JSON 编码字符串，按下标对应）；`assetId` 在 `version` 为 `v2` 时取 `positionIds[i]`，为 `v1` 时解析 `clobTokenIds[i]`
 - `EventRef = { id, slug, title }`
@@ -67,11 +76,11 @@ Cursor/Agent Plugin，只查询 **Polymarket 官方公开实时数据**：关键
 
 ### v0.3.0 事件返回变更
 
-为避免超大响应（一个体育事件可能含数百个市场），`list_events` 与 `search_markets` 现在默认 `market_detail=none`，不嵌套市场；`get_event` 默认 `market_detail=summary`，最多 20 个市场。传 `market_detail=full` 可恢复 v0.2.0 完整结构；`markets_limit` / `markets_offset` 用于分页。返回包含 `marketsTotal`、`marketsReturned`、`marketsTruncated`。
+为避免超大响应（一个体育事件可能含数百个市场），`list_events` 与 `search_markets` 现在默认 `market_detail=none`，不嵌套市场；`get_event` 默认 `market_detail=summary`，最多 20 个市场。传 `market_detail=full` 可返回完整市场字段；`markets_limit` / `markets_offset` 用于分页，`full` 模式默认同样只取 20 条，需要更多时请显式调整。返回包含 `marketsTotal`、`marketsReturned`、`marketsTruncated`。
 
 摘要市场保留 `outcomes[].assetId`，便于继续查价格、盘口和历史，但不包含长描述。
 
-`get_order_book_summary` 返回的是插件计算的指标，不是官方字段。深度按中间价上下百分比区间计算，不平衡度为 `(bidUsdc - askUsdc) / (bidUsdc + askUsdc)`。`get_live_volume` 是累计 taker 成交量（份额），不是已确认的 24 小时速率。`get_resolutions.winningOutcomeIndex` 只在已结算且赔付为明确 1/0 的二元市场给出胜负下标。
+`get_order_book_summary` 返回的是插件计算的指标，不是官方字段。深度按中间价上下百分比区间计算，不平衡度为 `(bidUsdc - askUsdc) / (bidUsdc + askUsdc)`。`get_live_volume` 是累计 taker 成交量（份额），不是已确认的 24 小时速率。`get_resolutions.winningOutcomeIndex` 只在已结算且为全有/全无赔付（一侧为正、另一侧为零）的二元市场给出胜负下标；兼容 `0/1000000` 等缩放赔付，等分或两侧均非零时返回 `null`。
 
 ## 认证
 
@@ -126,12 +135,13 @@ CLOB 的 L1/L2 凭证只用于私有请求（下单与账户数据）。本插�
 node --test tests/*.test.mjs
 ```
 
-离线测试用 mock 替换 `fetch`，不需要联网。覆盖请求 URL 与方法、参数校验、返回字段映射。
+离线测试用 mock 替换 `fetch`，不需要联网。覆盖请求 URL 与方法、参数校验、返回字段映射、事件体积预算、结算与盘口边界。当前结果：**35/35 通过**；实盘 MCP 验证：**22/22 通过**，详见 [v0.3.0 测试报告](docs/test-report-v0.3.0.md)。
 
 ## 目录结构
 
 ```
 plugin.json
+LICENSE
 mcp.json
 server.mjs
 skills/polymarket-data/SKILL.md
